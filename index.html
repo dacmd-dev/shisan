@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1216">
+<title>資産管理</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0f1216; --card:#181c22; --card2:#1f242b; --ink:#e6e9ee; --sub:#8b95a3; --line:#2a3039;
+    --accent:#5aa9ff; --up:#4cc38a; --down:#ff6b6b; --warn:#f0b54a; --core:#5aa9ff; --sat:#ff7a7a; --other:#b39cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:15px;line-height:1.5}
+  .wrap{max-width:820px;margin:0 auto;padding:14px 12px 80px}
+  h1{font-size:20px;margin:4px 0 4px}
+  h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  h3{font-size:14px;margin:14px 0 6px;color:var(--sub)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .muted{color:var(--sub);font-size:13px}
+  .small{font-size:12px}
+  .up{color:var(--up)} .down{color:var(--down)}
+  button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:9px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:#3d4652}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:600}
+  button:disabled{background:var(--card2);border-color:var(--line);color:var(--sub);opacity:.55;cursor:not-allowed}
+  button.danger{color:var(--down)}
+  button.mini{font-size:12px;padding:3px 8px}
+  input,select,textarea{font:inherit;color:var(--ink);background:#0c0f13;border:1px solid #333b46;border-radius:8px;padding:5px 8px}
+  input[type=number],input.num{text-align:right}
+  input:focus,select:focus,textarea:focus{outline:2px solid #2d6fb8;border-color:transparent}
+  table{border-collapse:collapse;width:100%}
+  th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{color:var(--sub);font-weight:500;font-size:12px}
+  td.l,th.l{text-align:left}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{background:var(--card2);border-radius:10px;padding:10px}
+  .kpi .v{font-size:20px;font-weight:700}
+  .kpi.big .v{font-size:28px}
+  .kpi .k{font-size:12px;color:#fff;font-weight:700}
+  .notice{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;border:1px solid}
+  .notice.warn{background:#2a2112;border-color:#5a4520;color:#ffd58a}
+  .notice.info{background:#11233a;border-color:#22456e;color:#bcdcff}
+  .notice.red{background:#2e1517;border-color:#6a2a2e;color:#ffb3b3}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#262c35;color:var(--sub);margin-left:4px}
+  .bar{height:8px;background:#262c35;border-radius:6px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--accent)}
+  .bar.over>i{background:var(--down)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row>label{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:2px}
+  details>summary{cursor:pointer;color:var(--accent);font-size:14px;margin:4px 0}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:560px;margin:0 auto;user-select:none;-webkit-user-select:none}
+  .cal .ch{text-align:center;font-size:12px;color:var(--sub);padding:2px 0}
+  .cal .ch:nth-child(1){color:#ff8f8f} .cal .ch:nth-child(7){color:#7fb0ff}
+  .cd{min-height:52px;background:var(--card2);border:1px solid transparent;border-radius:7px;padding:3px 4px;font-size:11px;overflow:hidden}
+  .cd[data-act]{cursor:pointer} .cd[data-act]:hover{border-color:#3d4652}
+  .cd.out{opacity:.35} .cd.hol{background:#14171c;color:var(--sub)}
+  .cd.trade{border-color:#2d4f78}
+  .cd.today .dn{background:var(--accent);color:#06121f;border-radius:6px;padding:0 5px;display:inline-block}
+  .cd.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .cd.ny{border-color:var(--warn);background:#241c0d}
+  .cd .dn{font-weight:700;font-size:12px}
+  .cd .amt{font-weight:700;color:var(--ink);font-size:12px;margin-top:1px;white-space:nowrap} .cd .amt.done{color:var(--up)}
+  .cd .lbl{font-size:10px;color:var(--sub)}
+  .cd .ord{font-size:11px;color:var(--warn);margin-top:2px;white-space:nowrap} .cd .ord.done{color:var(--up)}
+  .legend-t{border:1px solid #2d4f78;border-radius:4px;padding:0 4px}
+  .pill{display:block;border-radius:4px;padding:0 3px;font-size:10.5px;line-height:1.5;margin-top:2px;white-space:nowrap;font-weight:600;overflow:hidden}
+  .legend .pill{display:inline-block;margin:0 2px 0 8px}
+  .legend{font-size:12px;color:var(--sub);margin:8px 0 4px;line-height:2}
+  .pill .pn{margin-left:3px}
+  .erow>select{max-width:100%;min-width:0}
+  select.acc{font-size:12px;padding:2px 4px;margin-left:6px;color:var(--sub)}
+  .openNote>span{color:var(--warn);white-space:nowrap}
+  .ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0}
+  .ecal .eh{text-align:center;font-size:11px;color:var(--sub)}
+  .ecal button{min-height:46px;padding:3px 0;line-height:1.25;font-size:14px}
+  .ecal button small{display:block;font-size:10px;font-weight:400;min-height:12px}
+  .ecal button.now{border-color:var(--up)} .ecal button.cur{border-style:dashed;border-color:var(--warn)}
+  .ecal button.pick{background:var(--accent);color:#06121f;border-color:var(--accent)}
+  .pill.b{background:#0f4a4a;color:#a5efe6}
+  .kpi.tap{cursor:pointer} .kpi.tap:hover{outline:1px solid #3d4652} .kpi.tap{position:relative} .kpi.tap .k{padding-right:26px}
+  .kpi.tap::after{content:"";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:7px;background:#2b3440 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa9ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.5 3.5a2.8 2.8 0 0 1 4 4L7.5 20.5 2.5 21.5l1-5z'/%3E%3Cpath d='M14 6l4 4'/%3E%3C/svg%3E") center/14px no-repeat;pointer-events:none}
+  #sheet:empty{display:none} #sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+  .sheetbox{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  @media (max-width:560px){ .nstep{gap:3px} .nstep button.mini{padding:4px 4px;font-size:11px;letter-spacing:-.5px} .nstep input{width:44px!important} table:has(.nstep) :is(td,th){padding-left:2px;padding-right:2px} table:has(.nstep) td{font-size:13px} .nstep input{font-size:15px} }
+  .shstack .row{align-items:flex-start} .shstack{display:grid} .shstack>*{grid-area:1/1;min-width:0} .shstack>.ghostm{visibility:hidden;pointer-events:none}
+  @media (min-width:700px){ #sheet{align-items:center} .sheetbox{border-radius:16px} }
+  .pill.t{background:#1b4677;color:#d6e9ff}
+  .pill.o{background:#5a3d0c;color:#ffd58a}
+  .pill.s{background:#3b2c6b;color:#ddd1ff}
+  .pill.done{background:#173d2b;color:#9be8bf}
+  .pill.w{background:#5a1f23;color:#ffc0c0}
+  .cd .hl{font-size:9px;color:var(--sub);margin-left:2px;font-weight:400}
+  .cd.miss{border-color:var(--down)}
+  input[type=color]{width:52px;height:34px;padding:3px;cursor:pointer}
+  .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .donut svg{display:block;width:100%;max-width:210px;margin:0 auto} .donut text{text-anchor:middle;fill:var(--sub);font-size:11px;pointer-events:none} .donut .d2{fill:var(--ink);font-size:18px;font-weight:700}
+  .donut .sl{cursor:pointer} .donut .sl:hover{opacity:.8}
+  .dleg{margin-top:8px;font-size:13px} .dleg>div{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;gap:8px;padding:2px 0} .dleg .muted{text-align:right}
+  .donut.wide .dbody{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:22px;align-items:center}
+  @media (max-width:560px){ .donuts,.donut.wide .dbody{grid-template-columns:minmax(0,1fr)} }
+  .cd[data-drag]{touch-action:none;cursor:grab} .cd[data-drag] .cin{touch-action:none}
+  .cd.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+  .ghost{position:fixed;z-index:99;pointer-events:none;background:var(--accent);color:#06121f;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.flash{animation:flash 1.6s} @keyframes flash{0%,40%{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}}
+  .amtrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+  @media (max-width:560px){ .tiles{grid-template-columns:1fr 1fr} }
+  .tiles .kpi .v{font-size:17px} .tiles.t5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  @media (max-width:640px){ .tiles.t5{grid-template-columns:1fr 1fr} .tiles.t5 .kpi:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center} }
+  .rulebox{background:#141b24;border:1px solid #22456e;border-radius:10px;padding:10px;margin-bottom:10px}
+.yenwrap{display:inline-flex;gap:4px;align-items:center}
+  .plus{white-space:nowrap;padding:3px 6px}
+  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:2px;background:rgba(15,18,22,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+  #tabbar button{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:1px;border:none;background:none;color:var(--sub);font-size:11px;padding:4px 2px;border-radius:10px}
+  #tabbar button.on{color:var(--accent);background:#16202c}
+  #tabbar button span{font-size:10.5px;white-space:nowrap;letter-spacing:-.3px}
+  .wrap{padding-bottom:96px !important}
+  .fcard{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:var(--card2)}
+  .fcard>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .fcard>summary::-webkit-details-marker{display:none}
+  .fcard>summary::before{content:"▸";color:var(--sub);font-size:12px;transition:transform .15s}
+  .fcard[open]>summary::before{transform:rotate(90deg)}
+  .fcard .fname{flex:1;font-weight:700}
+  .fcard .fval{font-size:13px;color:var(--sub)}
+  .fcard .handle{touch-action:none;cursor:grab;font-size:20px;line-height:1;color:var(--sub);padding:2px 10px;border-radius:8px;user-select:none}
+  .fcard .handle:active{background:#2a3039;color:var(--ink)}
+  .fcard.dragging{opacity:.5}
+  .fcard.dropb{box-shadow:0 -3px 0 var(--accent)} .fcard.dropa{box-shadow:0 3px 0 var(--accent)}
+  .calc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;width:100%;font-size:12px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px}
+  .calc label{display:flex;flex-direction:column;gap:2px}
+  .wd{min-width:34px} .wd.on{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:700}
+  .cd.irr{border-color:var(--down);background:#2a1517}
+  .pill.ny{background:#5a3d0c;color:#ffd58a}
+  .pill.t0{background:#1b2533;color:#7f8fa3}
+  .cin{width:100%;font-size:14px;font-weight:700;padding:2px 3px;margin-top:2px;text-align:center;background:#0c0f13;border:1px solid var(--accent)}
+  .erow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .erow.nyrow{background:#241c0d}
+  @media (max-width:560px){ .pill{font-size:9.5px;padding:0 2px;letter-spacing:-.4px} .pill .pn{margin-left:1px} .cd .pill.done .pn{display:none} .cal{gap:3px} .cd .ow{display:none} .cd{min-height:44px;padding:2px} .cd .lbl{display:none} .cd .amt{font-size:11px;letter-spacing:-.3px} .cd .ord{font-size:10px;letter-spacing:-.4px} }
+  .stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#262c35}
+  .stack>i{display:block;height:100%}
+  .list-item{display:flex;min-width:0;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tabs button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
+  textarea{width:100%;min-height:70px;font-size:12px}
+  .hide{display:none}
+  @media (max-width:560px){ .grid2{grid-template-columns:1fr 1fr} .kpi .v{font-size:17px} .kpi.big .v{font-size:24px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>資産管理</h1>
+  <div class="muted" id="priceInfo">価格を読み込み中…</div>
+  <div id="notices" style="margin-top:10px"></div>
+  <div id="app"></div>
+</div>
+<div id="sheet"></div>
+<nav id="tabbar"></nav>
+
+<script>
+"use strict";
+/* ========== 定数 ========== */
+const PAGE_VERSION = "2026-12-16 22:30";
+const KEY = "shisan-v1", PKEY = "shisan-prices-v1";
+const LIMIT = { tsumitate: 1200000, growth: 2400000, life: 18000000, lifeGrowth: 12000000 };
+const NISA_LABEL = { tsumitate: "つみたて", growth: "成長", none: "特定口座" };
+const GROUP_LABEL = { core: "コア", sat: "サテライト", other: "その他" };
+const GROUP_COLOR = { core: "#5aa9ff", sat: "#ff7a7a", other: "#b39cff" };
+// S&P500 と NASDAQ は、色を選んでいなければ紫（協会コードか名前で見分ける）
+const FUND_COLOR = [{ code:"03311187", name:"S&P500", c:"#9887ef" }, { code:"89311265", name:"NASDAQ", c:"#8a3fd1" }];
+const hexOk = c => /^#[0-9a-f]{6}$/i.test(c||"") ? c : "";
+// 「○○と同じ色」をたどって、色のもとになる銘柄を返す
+const colorRoot = f => { let t = f; for (let i=0; i<30 && t.colorOf; i++){ const n = fundById(t.colorOf); if (!n || n===f) break; t = n; } return t; };
+const fixedColor = f => { const t = colorRoot(f); return hexOk(t.color) || (FUND_COLOR.find(x => t.code ? x.code===t.code : x.name===t.name) || {}).c; };
+const colorFollows = (x, f) => { let t = x; for (let i=0; i<30 && t && t.colorOf; i++){ if (t.colorOf===f.id) return true; t = fundById(t.colorOf); } return false; };   // x の色が f をたどっているか（堂々めぐりを防ぐ）
+const fundColor = f => fixedColor(f) || fundColors()[f.id] || GROUP_COLOR[colorRoot(f).group];   // 円グラフと同じ色
+// 色を暗い背景に k の割合で混ぜる（カードの背景・枠に使う）
+const tint = (c, k) => { const base = [0x14,0x17,0x1c], n = parseInt(c.slice(1), 16), rgb = [n>>16, n>>8&255, n&255]; return `rgb(${base.map((b,i) => Math.round(b + (rgb[i]-b)*k)).join(",")})`; };
+const ASSET_COLOR = { invest:"#338ced", bank:"#e76624", sec:"#00a888", cash:"#d28e05" };
+const assetColor = k => hexOk((S.colors||{})[k]) || ASSET_COLOR[k];
+// 色を選ぶ欄。own＝自分で選んだ色があるときだけ「戻す」を出す
+const colorPick = (label, act, id, val, own) => `<label>${label}<span class="yenwrap"><input type="color" data-act="${act}" data-id="${id}" value="${val}">${own?`<button class="mini" data-act="${act}Reset" data-id="${id}">戻す</button>`:""}</span></label>`;
+const IND_LABEL = { rsi: "RSI(14)", dev: "200日線からの乖離率(%)", dd: "最高値からの下落率(%)", vix: "VIX", always: "いつも" };
+const UNITS = [[1,"1万円"],[0.5,"5,000円"],[0.1,"1,000円"]];
+// 祝日（東証の休場日の目安）。年末年始 12/31〜1/3 は別で休みにする
+const JP_HOL = new Set(["2026-01-01","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23",
+  "2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23",
+  "2028-01-01","2028-01-10","2028-02-11","2028-02-23","2028-03-20","2028-04-29","2028-05-03","2028-05-04","2028-05-05","2028-07-17","2028-08-11","2028-09-18","2028-09-22","2028-10-09","2028-11-03","2028-11-23"]);
+// 米国市場の休場日の目安（海外の銘柄の受渡日を数えるときに使う）
+const US_HOL = new Set(["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
+  "2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24",
+  "2028-01-17","2028-02-21","2028-04-14","2028-05-29","2028-06-19","2028-07-04","2028-09-04","2028-11-23","2028-12-25"]);
+
+// ニューヨークの銀行の休業日（証券取引所は開いている日）
+const US_BANK = new Set(["2026-10-12","2026-11-11","2027-10-11","2027-11-11","2028-10-09"]);
+// 英国（ロンドン）の休日
+const UK_HOL = new Set(["2026-01-01","2026-04-03","2026-04-06","2026-05-04","2026-05-25","2026-08-31","2026-12-25","2026-12-28",
+  "2027-01-01","2027-03-26","2027-03-29","2027-05-03","2027-05-31","2027-08-30","2027-12-27","2027-12-28",
+  "2028-01-03","2028-04-14","2028-04-17","2028-05-01","2028-05-29","2028-08-28","2028-12-25","2028-12-26"]);
+const HOL_LABEL = { us:"米国", usuk:"米国＋英国", none:"なし" };
+const FUNDS0 = [
+  ["全世界半導体","04312257","sat"],["SOX指数","29314233","sat"],["Zテック20","0431124C","sat"],["一歩テック","04314243","sat"],
+  ["S&P10","02312245","sat"],["メガ10","2931225B","sat"],["FANG+","04311181","sat"],["ゴールド","8931A236","other"],
+  ["オルカン","0331418A","core"],["S&P500","03311187","sat"],["NASDAQ","89311265","sat"]
+];
+function defaultState(){
+  const funds = [{ id:"btc", name:"ビットコイン", kind:"btc", code:"", group:"other", nisa:"none", qty:0, cost:0, units:0, days:6, hol:"none", inPlan:false }];
+  FUNDS0.forEach(([name, code, group], i) => funds.push({
+    id:"f"+code, name, kind:"fund", code, group, nisa: name==="オルカン" ? "tsumitate" : "growth",
+    units:0, cost:0, qty:0, days:6, hol: name==="オルカン" ? "usuk" : "us", inPlan: ["オルカン","S&P500","NASDAQ"].includes(name)
+  }));
+  return {
+    v:1, funds, bank:0, sec:0, cash:0, defense:400000, unit:1, amts:{ "f0331418A":9, "f03311187":4.5, "f89311265":4.5 }, card:{ close:31, pay:27 }, tradeDays:[1,4],
+    nisaStart:2025, nisaPlan:[290,360,216,216,216,216,216,70],
+    nisaBase:{ life:0, years:{} }, tx:[], plans:{}, rules:[], recurring:[], recurDone:{}, tsumi:{ day:7, items:[], done:{} },
+    snaps:{}, tab:"home"
+  };
+}
+
+/* ========== 保存 ========== */
+let S = load();
+let P = loadPrices();   // prices.json の中身
+let live = { btc:null, usdjpy:null };
+function load(){
+  const raw = localStorage.getItem(KEY);
+  if (!raw) return defaultState();
+  try{ const s = JSON.parse(raw); if (s && s.v===1) return Object.assign(defaultState(), s); }catch(e){}
+  // 読めなかったときは、消さずに控えを残す
+  localStorage.setItem(KEY+"-backup-"+Date.now(), raw);
+  return defaultState();
+}
+function migrate(s){
+  delete s.planView;
+  s.funds.forEach(f => { if (!f.hol) f.hol = f.kind==="btc" || f.overseas===false ? "none" : f.code==="0331418A" ? "usuk" : "us"; delete f.overseas; });
+  if (s.weights){   // 前の「割合（%）」を、金額（万）に直す
+    const fs = s.funds.filter(f => f.kind==="fund" && f.inPlan && num(s.weights[f.id])), W = fs.reduce((a,f) => a+num(s.weights[f.id]), 0);
+    const conv = b => { const o = {}; let left = Math.round(num(b)*10); if (W) fs.forEach((f,i) => { const x = i===fs.length-1 ? left : Math.min(left, Math.round(num(b)*10*num(s.weights[f.id])/W)); o[f.id] = x/10; left -= x; }); return o; };
+    s.amts = conv(s.budget ?? 18);
+    Object.values(s.plans||{}).forEach(pl => { pl.amts = conv(pl.budget ?? s.budget ?? 18); delete pl.budget; });
+    (s.rules||[]).forEach(x => { if (!x.act) { x.act = "mult"; x.from = "*"; } });
+    delete s.weights; delete s.budget;
+  }
+  if (!s.bankNet){   // 銀行は「実質残額」で持つ。引き落とし前だった支出は、ここで引いておく
+    const payNext = s.cardDate && s.cardDate > ds(today()) ? s.cardDate : null;
+    if (s.cardDate) s.card = { close:31, pay:pd(s.cardDate).getDate() };
+    (s.tx||[]).forEach(t => { if (t.t!=="expense") return;
+      if (t.pending) { s.bank -= t.amt; if (!t.recur) { t.card = true; if (payNext) t.pay = payNext; } } delete t.pending; });
+    if (num(s.cardPlan)) { s.tx.push({ id:uid(), d:ds(today()), t:"expense", amt:num(s.cardPlan), memo:"カードの引き落とし予定", card:true, ...(payNext ? { pay:payNext } : {}) }); s.bank -= num(s.cardPlan); }
+    ["cardPlan","cardDate","cardAuto","cardLast"].forEach(k => delete s[k]); s.bankNet = true;
+  }
+  if (s.tab==="money") s.tab = "home";
+  s.tsumi = Object.assign({ day:7, items:[], done:{} }, s.tsumi || {});
+  Object.values(s.plans||{}).forEach(pl => {
+    if (pl.byOrder) return;
+    const days = {}, done = {};
+    Object.entries(pl.days||{}).forEach(([T, cells]) => Object.entries(cells).forEach(([fid, v]) => {
+      const f = s.funds.find(x => x.id===fid) || { hol:"none" };
+      const O = ds(prevValid(pd(T), f)); days[O] = days[O] || {}; days[O][fid] = (days[O][fid]||0) + num(v);
+      if (pl.done && pl.done[T]) done[O] = (done[O]||[]).concat(pl.done[T]);
+    }));
+    pl.days = days; pl.done = done; pl.byOrder = true; delete pl.weeks;
+  });
+  return s;
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function loadPrices(){ try{ return JSON.parse(localStorage.getItem(PKEY)) || null; }catch(e){ return null; } }
+
+/* ========== 便利関数 ========== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen = n => (n<0?"-":"") + Math.round(Math.abs(n)).toLocaleString("ja-JP") + "円";
+const man = (n, d=1) => { const v = n/10000; return (v<0?"-":"") + Math.abs(v).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d}) + "万"; };
+const pct = (n, d=1) => (n>0?"+":"") + (n*100).toFixed(d) + "%";
+const sign = n => n>0 ? "up" : n<0 ? "down" : "";
+const num = v => { const x = parseFloat(String(v).replace(/[,，円万\s]/g,"")); return isFinite(x) ? x : 0; };
+const yv = v => { const n = num(v); return n ? Math.round(n).toLocaleString("ja-JP") : ""; };
+const uid = () => Math.random().toString(36).slice(2,9);
+const pad = n => String(n).padStart(2,"0");
+const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const ymOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const WD = "日月火水木金土";
+const md = s => { const d = pd(s); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+function isJpBiz(d){
+  const w = d.getDay(), m = d.getMonth()+1, day = d.getDate();
+  if (w===0 || w===6) return false;
+  if ((m===12 && day===31) || (m===1 && day<=3)) return false;
+  return !JP_HOL.has(ds(d));
+}
+function foreignHol(d, f){
+  const h = (f && f.hol) || "none"; if (h==="none") return false;
+  const s = ds(d); if (US_HOL.has(s) || US_BANK.has(s)) return true;
+  return h==="usuk" && UK_HOL.has(s);
+}
+// その銘柄で申込・約定できる日（日本の営業日で、海外も休みでない日）
+function validDay(d, f){ return isJpBiz(d) && !foreignHol(d, f); }
+// 申込日（1営業日目）から数えて n 営業日目の日付
+function settleDate(apply, n, f){
+  let d = new Date(apply), c = 1;
+  while (c < n){ d = addDays(d,1); if (validDay(d, f)) c++; }
+  return d;
+}
+// 今注文したときの申込日（その銘柄の締切を過ぎたら次の営業日）
+function applyDateNow(f){
+  const n = new Date(); let d = today();
+  if (!validDay(d, f) || n >= cutAt(d, f)){ d = addDays(d,1); while(!validDay(d, f)) d = addDays(d,1); }
+  return d;
+}
+// その年の枠で買える最後の申込日
+function yearEndDeadline(f, year){
+  let last = new Date(year, 11, 30); while(!isJpBiz(last)) last = addDays(last,-1);
+  let d = new Date(last);
+  for (let i=0; i<40; i++){
+    if (validDay(d, f) && settleDate(d, f.days, f) <= last) return d;
+    d = addDays(d,-1);
+  }
+  return null;
+}
+// 月曜はじまりの週（その月に月曜がある週）
+function nextYm(ym, k=1){ const [y,m] = ym.split("-").map(Number); return ymOf(new Date(y, m-1+k, 1)); }
+
+/* ========== 価格 ========== */
+function fundPrice(f){ const p = P && P.funds && P.funds[f.code]; return p ? p : null; }
+function navOf(f){ const p = fundPrice(f); return p ? p.nav : (f.manualNav || 0); }
+function btcPrice(){ return (live.btc) || (P && P.btc && P.btc.jpy) || 0; }
+function valueOf(f){
+  if (f.kind==="btc") return f.qty * btcPrice();
+  const nav = navOf(f); return nav ? f.units * nav / 10000 : f.cost;
+}
+function indicators(f){
+  const p = fundPrice(f); if (!p || !p.hist || p.hist.length < 2) return null;
+  const h = p.hist.map(x => x[1]), n = h.length, nav = h[n-1];
+  const r = { nav, date:p.date, chg: nav/h[n-2]-1, dd: nav/p.ath-1, ath:p.ath, athDate:p.athDate, dev:null, rsi:null };
+  if (n >= 200){ const sma = h.slice(-200).reduce((a,b)=>a+b,0)/200; r.dev = nav/sma-1; }
+  if (n >= 15){
+    let g=0, l=0;
+    for (let i=1;i<=14;i++){ const d=h[i]-h[i-1]; if(d>0) g+=d; else l-=d; }
+    g/=14; l/=14;
+    for (let i=15;i<n;i++){ const d=h[i]-h[i-1]; g=(g*13+Math.max(d,0))/14; l=(l*13+Math.max(-d,0))/14; }
+    r.rsi = l===0 ? 100 : 100 - 100/(1+g/l);
+  }
+  return r;
+}
+function vixNow(){ const v = P && P.vix; return v && v.length ? { date:v[v.length-1][0], v:v[v.length-1][1] } : null; }
+
+async function loadAllPrices(){
+  try{
+    const r = await fetch("prices.json?t="+Date.now(), { cache:"no-store" });
+    if (r.ok){ P = await r.json(); localStorage.setItem(PKEY, JSON.stringify(P)); }
+  }catch(e){}
+  render();
+  try{
+    const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=jpy");
+    if (r.ok){ live.btc = (await r.json()).bitcoin.jpy; }
+  }catch(e){}
+  try{
+    const r = await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=JPY");
+    if (r.ok){ const j = await r.json(); live.usdjpy = { rate:j.rates.JPY, date:j.date }; }
+  }catch(e){}
+  render();
+}
+
+/* ========== 計算 ========== */
+// S.bank は、入れた支出を全部引いた「実質残額」。カードで払った分は、引き落とし日が来るまで口座の額面には残っている
+function cardPayDate(d){
+  const x = pd(d), c = num((S.card||{}).close)||31, p = num((S.card||{}).pay)||27, last = new Date(x.getFullYear(), x.getMonth()+1, 0).getDate();
+  const m = x.getMonth() + (x.getDate() <= Math.min(c, last) ? 1 : 2), end = new Date(x.getFullYear(), m+1, 0).getDate();
+  return ds(nextValid(new Date(x.getFullYear(), m, Math.min(p, end)), JPF));
+}
+const payDay = t => t.pay || cardPayDate(t.d);
+const isWaiting = t => t.t==="expense" && t.card && payDay(t) > ds(today());
+function waitingSum(){ return S.tx.filter(isWaiting).reduce((a,t)=>a+t.amt,0); }
+function bankFace(){ return S.bank + waitingSum(); }   // 銀行アプリに出ているはずの額面
+function totals(){
+  const invest = S.funds.reduce((a,f)=>a+valueOf(f),0);
+  const cost = S.funds.reduce((a,f)=>a+f.cost,0);
+  const bankAfter = S.bank;
+  const buying = bankAfter + S.sec;
+  const total = invest + buying + S.cash;
+  return { invest, cost, gain: invest-cost, bankAfter, buying, total, surplus: buying + S.cash - S.defense };
+}
+function nisaUsed(year){
+  const b = (S.nisaBase.years[year]) || {};
+  const u = { tsumitate: num(b.tsumitate)*10000, growth: num(b.growth)*10000 };
+  S.tx.forEach(t => { if (t.t==="buy" && t.nisa!=="none" && t.settle && t.settle.slice(0,4)==String(year)) u[t.nisa] += t.amt; });
+  return u;
+}
+function nisaLife(){
+  let s = num(S.nisaBase.life)*10000;
+  S.tx.forEach(t => { if (t.t==="buy" && t.nisa!=="none") s += t.amt; });
+  return s;
+}
+// 定期支出：その月の日付が来たら、支出として自動で入れる
+function applyRecurring(){
+  const t = today(), ym = ymOf(t);
+  const last = new Date(t.getFullYear(), t.getMonth()+1, 0).getDate();
+  (S.recurring||[]).forEach(r => {
+    if (!num(r.amt) || !r.since || ym < r.since) return;
+    const day = Math.min(Math.max(1, num(r.day)||1), last), key = ym+"|"+r.id;
+    if (S.recurDone[key] || t.getDate() < day) return;
+    addTx({ d:`${ym}-${pad(day)}`, t:"expense", amt:num(r.amt), memo:"定期："+(r.name||""), card:!!num(r.card), recur:r.id }); S.bank -= num(r.amt);
+    S.recurDone[key] = true;
+  });
+}
+function upcomingRecurring(){
+  const t = today(), ym = ymOf(t), last = new Date(t.getFullYear(), t.getMonth()+1, 0).getDate();
+  return (S.recurring||[]).filter(r => num(r.amt) && !S.recurDone[ym+"|"+r.id] && (!r.since || ym >= r.since))
+    .map(r => ({ r, day: Math.min(Math.max(1, num(r.day)||1), last) })).sort((a,b)=>a.day-b.day);
+}
+function snapshot(){
+  const t = totals(); const ym = ymOf(today());
+  S.snaps[ym] = { total:Math.round(t.total), invest:Math.round(t.invest), cash:Math.round(t.buying+S.cash), cost:Math.round(t.cost) };
+}
+
+/* ========== 描画 ========== */
+const TAB_ICON = { home:"🏠", plan:"📅", nisa:"🌱", set:"⚙️" };
+const TABS = [["home","ホーム"],["plan","投資計画"],["nisa","NISA"],["set","設定"]];
+function render(){
+  applyRecurring(); applyTsumi(); snapshot(); save();
+  // 価格の情報
+  const info = [];
+  if (P && P.updated){
+    const any = Object.values(P.funds||{})[0];
+    info.push(`基準価額 ${any ? md(any.date) : "-"} 時点（${esc(P.updated)} 更新）`);
+  } else info.push("基準価額はまだ読み込めていません（手入力の値を使います）");
+  const fx = live.usdjpy || (P && P.usdjpy);
+  if (fx) info.push(`円相場 1ドル＝${fx.rate.toFixed(2)}円`);
+  if (btcPrice()) info.push(`BTC ${man(btcPrice(),0)}円`);
+  $("#priceInfo").textContent = info.join("　／　");
+  $("#notices").innerHTML = noticesHtml();
+  $("#tabbar").innerHTML = TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?"on":""}">${TAB_ICON[k]}<span>${l}</span></button>`).join("");
+  const body = { home:homeHtml, plan:planHtml, nisa:nisaHtml, set:setHtml }[S.tab]();
+  $("#app").innerHTML = body + `<div class="muted" style="font-size:11px;text-align:center;margin-top:16px">ページの版 ${PAGE_VERSION}</div>`;
+  // マスの入力欄にカーソルを移すのは、マスを押したとき・Enterで進んだときだけ
+  const ci = document.querySelector(".cin"); if (ci && focusCin){ ci.focus({ preventScroll:true }); ci.select(); }
+  focusCin = false;
+}
+
+let lastDone = null, lastDoneAt = 0;   // お知らせの「注文した」で記録した注文日（すぐ取り消せるように出す）
+function noticesHtml(){
+  const out = [], t = today(), now = new Date();
+  // 今日の注文・次の注文・注意日の予告
+  const ups = upcomingOrders(), tS = ds(t);
+  const itemsTxt = O => dayItems(planOf(O.slice(0,7)), O).map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(O, x.f)}`).join("、");
+  if (lastDone && planOf(lastDone.slice(0,7)).done[lastDone]) out.push(`<div class="notice info">✓ <b>${md(lastDone)} の注文を、注文済みにしました。</b> ${itemsTxt(lastDone)} <button class="mini" data-act="undoDay" data-v="${lastDone}">取り消す</button></div>`);
+  if (earlyOk()) out.push(`<div class="notice info">✓ <b>${md(lastEarly.O)} の注文を ${md(lastEarly.T)} 約定に変え${lastEarly.ids ? "て、注文済みにしました" : "ました"}。</b> ${lastEarly.moves.map(m => `${esc((fundById(m.fid)||{}).name)} ${fmtMan(m.amt)}万`).join("、")} <button class="mini" data-act="earlyUndo">元に戻す</button></div>`);
+  ups.filter(u => u.O < tS).forEach(u => out.push(`<div class="notice red">⚠ <b>注文を忘れていませんか？</b> ${orderSpan(u.O)}：${itemsTxt(u.O)} ${doneBtn(u.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${u.O}">開く</button></div>`));
+  const todays = ups.filter(u => u.O===tS);
+  todays.forEach(u => { const cl = orderCloseAt(u.O), late = now >= cl;
+    out.push(`<div class="notice ${late?"red":"warn"}" style="font-size:15px">${late?`⚠ <b>${clock(cl)}を過ぎました。注文しましたか？</b>`:`🛒 <b>今日${clock(cl)}までに注文</b>（${orderSpan(u.O)}）`}<div style="margin:4px 0">${itemsTxt(u.O)}（計 ${fmtMan(u.amt)}万）</div>${doneBtn(u.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${u.O}">開く</button></div>`); });
+  const nx = ups.find(u => u.O > tS);
+  if (nx && todays.every(u => now >= orderCloseAt(u.O))) out.push(`<div class="notice info">🛒 次の注文：<b>${orderSpan(nx.O)}</b>　${itemsTxt(nx.O)} ${doneBtn(nx.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${nx.O}">開く</button></div>`);
+  // 注意日（3営業日先まで）：いつもと違う日の注文・約定がずれる・注文できない
+  let lim = new Date(t); for (let k=0; k<3; k++){ lim = addDays(lim,1); while(!isJpBiz(lim)) lim = addDays(lim,1); }
+  ups.filter(u => u.O >= tS && u.O <= ds(lim)).forEach(u => {
+    const notes = [];
+    dayItems(planOf(u.O.slice(0,7)), u.O).forEach(x => {
+      if (!x.can) notes.push(`${esc(x.f.name)} は ${md(u.O)} に注文できません（海外休日）。${orderSpan(ds(prevValid(pd(u.O), x.f)), x.f)} に注文してください`);
+      else if (u.O !== ds(orderDayFor(ds(x.trade)))) notes.push(`${esc(x.f.name)} は、いつもより早い ${md(u.O)} に注文（${md(ds(x.trade))} 約定）`);
+      else if (x.shifted) notes.push(`${esc(x.f.name)} は約定が ${md(ds(x.trade))} にずれます（海外休日）`);
+    });
+    if (notes.length) out.push(`<div class="notice red">⚠ <b>注意日</b>：${notes.join("<br>")}</div>`);
+  });
+  // 下落などのルールに当てはまった（外れた）のに、計画にまだ反映していない
+  if (S.tab!=="plan") [ymOf(t), nextYm(ymOf(t))].forEach(m => { const x = ruleState(m); if (x.stale) out.push(`<div class="notice warn">🧭 <b>${+m.slice(5)}月の計画：${x.notes.length ? "ルールに当てはまりました" : "ルールの条件から外れました"}。</b>${x.notes.length ? `<div class="small">${x.notes.join("<br>")}</div>` : " "}<button class="mini primary" data-act="ruleApply">まだ注文していない日に反映</button> <button class="mini" data-act="goplan" data-v="${m}">計画を見る</button></div>`); });
+  if (S.funds.every(f => !f.units && !f.qty) && S.bank===0 && S.sec===0)
+    out.push(`<div class="notice info">はじめに：「設定」で、銘柄ごとの評価額と元本、銀行・証券・机の金額を入れてください。</div>`);
+  return out.join("");
+}
+
+function homeHtml(){
+  const t = totals();
+  const ym = ymOf(today()), prev = S.snaps[nextYm(ym,-1)];
+  const diff = prev ? t.total - prev.total : null;
+  return `
+  <div class="card">
+    <div class="grid2">
+      <div class="kpi"><div class="k">総資産</div><div class="v" style="font-size:24px">${man(t.total)}</div>
+        <div class="small">${diff!==null?`先月末から <span class="${sign(diff)}">${diff>=0?"+":""}${man(diff)}</span>`:"先月の記録はまだありません"}</div></div>
+      <div class="kpi tap" role="button" tabindex="0" data-act="sheet" data-v="buy"><div class="k">投資資産</div><div class="v" style="font-size:24px">${man(t.invest)}</div><div class="small ${sign(t.gain)}">含み益 ${t.gain>=0?"+":""}${man(t.gain)}${t.cost?`（${pct(t.gain/t.cost)}）`:""}</div></div>
+      <div class="kpi tap" role="button" tabindex="0" data-act="sheet" data-v="bank"><div class="k">口座</div><div class="v">${man(t.buying)}</div><div class="small muted">銀行(実質残額) ${man(t.bankAfter)} ＋ 証券 ${man(S.sec)}</div></div>
+      <div class="kpi tap" role="button" tabindex="0" data-act="sheet" data-v="cash"><div class="k">机</div><div class="v">${man(S.cash)}</div></div>
+      <div class="kpi"><div class="k">生活防衛費</div><div class="v">${man(t.buying + S.cash)}</div><div class="small muted">口座＋机（基準 ${man(S.defense,0)}）</div></div>
+      <div class="kpi"><div class="k">余剰資金</div><div class="v ${sign(t.surplus)}">${man(t.surplus)}</div><div class="small muted">口座＋机 − 生活防衛費 ${man(S.defense,0)}</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>総資産の内訳</h2>
+    ${donut("総資産", [
+      { n:"投資資産", v:t.invest, c:assetColor("invest") }, { n:`銀行(実質残額)`, v:t.bankAfter, c:assetColor("bank") },
+      { n:"証券", v:S.sec, c:assetColor("sec") }, { n:"机", v:S.cash, c:assetColor("cash") }], "wide")}
+  </div>
+  ${recordsHtml()}
+  <div class="card"><h2>総資産の推移</h2>${trendSvg()}</div>`;
+}
+
+/* ----- 押して入力する欄（銀行・机・買ったもの） ----- */
+let sheet = null;   // { k:"bank"|"cash"|"buy", mode }
+const SHEET_MODES = { bank:[["expense","支出"],["income","入金"],["transfer","証券へ移す"],["check","残高を確かめる"]], cash:[["expense","支出"],["income","入金"],["withdraw","銀行からおろした"]] };
+function openSheet(k, mode){ sheet = { k, mode: mode || (SHEET_MODES[k] ? SHEET_MODES[k][0][0] : "") }; renderSheet(); const a = $("#shAmt"); if (a && k!=="buy") a.focus({ preventScroll:true }); }
+function closeSheet(){ sheet = null; $("#sheet").innerHTML = ""; }
+function renderSheet(){
+  if (!sheet) return closeSheet();
+  if (sheet.k==="early") return renderEarly();
+  const { k, mode } = sheet, bank = esc(S.bankName||"");
+  const amt = `<label>金額（円）<span class="yenwrap"><input class="num yen" id="shAmt" inputmode="numeric" style="width:140px"><button class="mini plus" data-act="plus" data-step="100000" tabindex="-1">＋10万</button><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>`;
+  const memo = `<label>メモ（なくてもOK）<input id="shMemo" style="width:170px"></label>`;
+  let title, now, body, plan = "";
+  if (k==="buy"){
+    title = "買ったものを入力"; now = "";
+    const all = upcomingOrders(), can = u => orderOpenAt(u.O) <= new Date(), ups = all.filter(can).concat(all.filter(u => !can(u)).slice(0, 2));   // 注文できる分と、次の2件
+    plan = `<h3 style="margin-top:8px">計画に入れている注文</h3>${ups.map(u => `<div class="list-item" style="flex-wrap:wrap"><div><b>${orderSpan(u.O)}</b>${u.O < ds(today()) ? ' <span class="small down">過ぎています</span>' : ""}<div class="small">${dayItems(planOf(u.O.slice(0,7)), u.O).map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(u.O, x.f)}`).join("、")}（計 ${fmtMan(u.amt)}万）</div></div><div>${doneBtn(u.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${u.O}">開く</button></div></div>`).join("") || '<div class="muted small">まだ注文していない計画はありません。</div>'}
+      <h3>計画にない買いもの</h3><div class="muted small" style="margin-bottom:6px">スポット購入やビットコインなど、計画に入れていない分だけ入れてください。</div>`;
+    const prev = S.funds.some(f => f.id===sheet.fund) ? sheet.fund : (S.funds.find(f => f.inPlan) || S.funds[0]).id;
+    body = `<label>銘柄<select id="shFund">${S.funds.map(f => `<option value="${f.id}" ${f.id===prev?"selected":""}>${esc(f.name)}</option>`).join("")}</select></label>${amt}
+      <label>注文日<input type="date" id="shDate" value="${ds(today())}" max="${ds(today())}"></label>
+      <label id="shAccWrap">NISA／特定口座<select id="shAcc"><option value="tsumitate">NISA（つみたて）</option><option value="growth">NISA（成長）</option><option value="none">特定口座</option></select></label>
+      <label>支払い元<select id="shFrom"><option value="sec">証券</option><option value="bank">銀行</option><option value="point">ポイント</option></select></label>
+      <label id="shQtyWrap">数量（BTC。空なら今の価格で計算）<input class="num" id="shQty" inputmode="decimal" style="width:140px"></label>`;
+  } else {
+    title = k==="bank" ? S.bankName ? `銀行（${bank}）` : "銀行" : "机";
+    now = k==="bank" ? `実質残額 <b>${yen(S.bank)}</b>${waitingSum() ? ` ／ 引き落とし前のカード支出 ${yen(waitingSum())}` : ""}` : `今 ${yen(S.cash)}`;
+  }
+  const part = m => {
+    let h = m==="check" ? amt.replace("金額（円）","銀行アプリに出ている残高（円）") : amt;
+    if (m==="expense" || m==="income") h += memo + `<label>日付<input type="date" id="shDate" value="${ds(today())}" max="${ds(today())}"></label>`;
+    if (k==="bank" && m==="expense") h += `<div class="row" style="flex-basis:100%"><label>払い方<select id="shHow"><option value="card">カード</option><option value="now">銀行からすぐ（振込・引き落とし）</option></select></label></div>`;
+    const note = { "bank|check":`入れた記録どおりなら、額面は <b>${yen(bankFace())}</b> のはずです（実質残額 ${yen(S.bank)} ＋ 引き落とし前のカード支出 ${yen(waitingSum())}）。`, "bank|transfer":"銀行から引いて、証券の買付余力に足します。", "cash|withdraw":"銀行から引いて、机に足します（支出には入りません）。" }[k+"|"+m] || "";
+    return `<div class="row">${k==="buy" ? body : h}</div>${note ? `<div class="muted small" style="margin-top:6px">${note}</div>` : ""}`;
+  };
+  const msgBox = t => `<div id="shMsg" class="small down" role="alert" style="margin-top:8px">${t}</div>`;
+  // 支出・入金・移すは、見えない形で重ねて高さをそろえ、保存ボタンを同じ位置にする。残高を確かめるは、その分を数えない
+  const hide = h => `<div class="ghostm" aria-hidden="true" inert>${h.replace(/ (id|role|data-act)="[^"]*"/g, "")}</div>`;
+  const modes = (SHEET_MODES[k]||[]).map(x => x[0]), btns = b => `<div class="row" id="shBtns" style="margin-top:10px;min-height:36px">${b}</div>`, saveB = `<button class="primary" data-act="sheetSave">保存</button>`;
+  const full = (m, sample) => m==="check" ? part(m) + msgBox(sample ? `<div>額面と実質残額の差</div>${bankMsg(1, "9,999,999円")}` : "") + btns("")
+    : k==="buy" ? part(m) + msgBox("") + btns(saveB)
+    : `<div class="shstack"><div>${part(m)}</div>${modes.filter(x => x!=="check").map(x => hide(part(x))).join("")}</div>${btns(saveB)}${msgBox(sample ? "　" : "")}`;
+  $("#sheet").innerHTML = `<div class="sheetbox" role="dialog" aria-modal="true" aria-label="${title}">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">${title}</h2><button class="mini" data-act="sheetClose">閉じる</button></div>
+    ${now ? `<div class="muted small" style="margin:4px 0 10px">${now}</div>` : ""}${plan}
+    ${SHEET_MODES[k] ? `<div class="tabs">${SHEET_MODES[k].map(([m,l]) => `<button data-act="sheetMode" data-v="${m}" class="${m===mode?"on":""}">${l}</button>`).join("")}</div>` : ""}
+    <div class="shstack"><div>${full(mode)}</div>${modes.map(m => hide(full(m, true))).join("")}</div></div>`;
+  syncQty();
+}
+// 銘柄に合わせて欄を切り替える（ビットコインは数量、投資信託は口座。口座の初めの値は設定のNISA区分）
+function syncQty(){
+  const w = $("#shQtyWrap"); if (!w) return;
+  const f = fundById($("#shFund").value) || {}, btc = f.kind==="btc";
+  w.style.display = btc ? "" : "none"; $("#shAccWrap").style.display = btc ? "none" : ""; $("#shAcc").value = f.nisa || "none";
+}
+const bankMsg = (diff, a) => diff < 0 ? `記録より <b>${a}</b> 少ないです。入れていない支出があるかもしれません。` : `記録より <b>${a}</b> 多いです。入金の入れ忘れ、支出の二重入力、まだ引かれていない支出があるかもしれません。`;
+// 銀行アプリの額面と、記録から計算した額面を比べる
+function checkBank(){
+  const v = $("#shAmt").value, msg = $("#shMsg"), bt = $("#shBtns"); bt.innerHTML = "";
+  if (!v.trim()) { msg.textContent = ""; return; }
+  const diff = num(v) - bankFace(), a = yen(Math.abs(diff)), real = `<div style="color:var(--ink)">額面と実質残額の差：<b>${yen(num(v)-S.bank)}</b></div>`;
+  if (Math.abs(diff) < 1) { msg.innerHTML = real + `<div class="up">✓ 記録と合っています。</div>`; return; }
+  msg.innerHTML = real + bankMsg(diff, a);
+  bt.innerHTML = `<button class="primary" data-act="bankFix">差を${diff < 0 ? "支出" : "入金"}に入れる</button><button data-act="toHist">履歴を見直す</button>`;
+}
+function saveSheet(force){
+  const msg = t => { $("#shMsg").textContent = t; }, amt = num($("#shAmt").value), val = id => ($("#"+id)||{}).value || "";
+  if (!(amt > 0)) return msg("金額を入れてください。");
+  const { k, mode } = sheet, d = k!=="buy" && val("shDate") || ds(today()), memo = val("shMemo").trim();
+  if (mode==="check") return;
+  if (d > ds(today())) return msg("日付は、今日までの日にしてください。");
+  if (k==="buy"){
+    const r = buyFrom({ f:fundById(val("shFund")), amt, d:val("shDate") || d, from:val("shFrom"), qty:num(val("shQty")), nisa:val("shAcc"), force });
+    if (r.err) return msg(r.err);
+    if (r.same){   // 計画にも同じ注文がある
+      msg(`${md(r.same)} の計画にも、同じ銘柄の注文があります（${dayItems(planOf(r.same.slice(0,7)), r.same).map(x => `${x.f.name} ${fmtMan(x.amt)}万`).join("、")}）。`);
+      $("#shBtns").innerHTML = `<button class="primary" data-act="sheetPlan" data-v="${r.same}">計画の分を注文済みにする</button><button data-act="sheetForce">計画とは別に買った分として入れる</button>`;
+      return;
+    }
+  }
+  else if (mode==="expense"){
+    if (k==="cash") { addTx({ d, t:"expense", amt, memo, acc:"cash" }); S.cash -= amt; }
+    else { addTx({ d, t:"expense", amt, memo, card:val("shHow")!=="now" }); S.bank -= amt; }
+  }
+  else if (mode==="income"){
+    if (k==="cash") { addTx({ d, t:"income", amt, memo, acc:"cash" }); S.cash += amt; }
+    else { addTx({ d, t:"income", amt, memo }); S.bank += amt; }
+  }
+  else if (mode==="transfer"){ addTx({ d, t:"transfer", amt }); S.bank -= amt; S.sec += amt; }
+  else if (mode==="withdraw"){ addTx({ d, t:"withdraw", amt }); S.bank -= amt; S.cash += amt; }
+  closeSheet(); render();
+}
+// 計画にない買いものを記録する。計画に同じ注文日・同じ銘柄があれば、記録せずに知らせる
+function buyFrom({ f, amt, d, from, qty, nisa, force }){
+  if (!f) return { err:"銘柄を選んでください。" };
+  if (d > ds(today())) return { err:"注文日は、今日までの日にしてください。" };
+  const t = { d, t:"buy", manual:true, amt, fundId:f.id, from, memo:f.name, units:0, qty:0, nisa:"none" };
+  if (f.kind==="btc"){
+    t.qty = qty || (btcPrice() ? Math.round(amt/btcPrice()*1e8)/1e8 : 0);
+    if (!t.qty) return { err:"ビットコインの価格を読み込めていないので、数量を入れてください。" };
+    t.trade = t.settle = d; f.qty = Math.round((num(f.qty) + t.qty)*1e8)/1e8;
+  } else {
+    const nav = navOf(f); if (!nav) return { err:"この銘柄の基準価額がまだないので、設定で手入力してください。" };
+    const apply = d===ds(today()) ? applyDateNow(f) : nextValid(pd(d), f), O = ds(apply), p = S.plans[O.slice(0,7)];   // 15時すぎと休みの日は次の営業日の注文
+    if (!force && p && !(p.done||{})[O] && num(((p.days||{})[O]||{})[f.id])) return { same:O };
+    t.units = amt/nav*10000; t.nisa = nisa || f.nisa; t.trade = ds(nextValid(addDays(apply,1), f)); t.settle = ds(settleDate(apply, f.days, f));
+    f.units += t.units;
+  }
+  f.cost += amt; if (from==="sec") S.sec -= amt; else if (from==="bank") S.bank -= amt;
+  addTx(t); return { ok:true };
+}
+function undoBuy(t){
+  const f = fundById(t.fundId); if (f){ f.cost -= t.amt; if (t.qty) f.qty = Math.round((num(f.qty) - t.qty)*1e8)/1e8; else f.units -= t.units; }
+  if (t.from==="sec") S.sec += t.amt; else if (t.from==="bank") S.bank += t.amt;
+}
+document.addEventListener("click", e => { if (e.target.id==="sheet") closeSheet(); });
+document.addEventListener("change", e => { if (e.target.id==="shFund") syncQty(); });
+document.addEventListener("input", e => { if (e.target.id==="shAmt" && sheet && sheet.mode==="check") setTimeout(checkBank); });
+document.addEventListener("keydown", e => {
+  if (e.key==="Escape" && sheet) closeSheet();
+  else if (e.key==="Enter" && !e.isComposing && sheet && e.target.matches("#sheet input")) { e.preventDefault(); const b = $('#shBtns [data-act="sheetSave"]'); if (b) b.click(); }
+  else if ((e.key==="Enter" || e.key===" ") && e.target.classList && e.target.classList.contains("tap")) { e.preventDefault(); e.target.click(); }
+});
+
+/* ----- 円グラフ ----- */
+// 色の並びは見分けやすさを検査済み。順番を入れ替えない
+const PIE = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23"], PIE_REST = "#5f6978";
+function donut(title, items, cls){
+  const neg = items.filter(x => x.v < 0), its = items.filter(x => x.v > 0), total = its.reduce((a,x)=>a+x.v,0);
+  const head = cls==="wide" ? "" : `<h3 style="text-align:center;margin:0 0 6px">${title}</h3>`;
+  if (!total) return `<div>${head}<div class="muted">「設定」で金額を入れると、円グラフが出ます。</div></div>`;
+  const R = 78, C = 2*Math.PI*R; let at = 0;
+  const arcs = its.map(x => {
+    const len = x.v/total*C, gap = its.length>1 ? Math.min(2, len*0.4) : 0, p = (x.v/total*100).toFixed(1)+"%";
+    const g = `<circle class="sl" r="${R}" cx="100" cy="100" fill="none" stroke="${x.c}" stroke-width="34" stroke-dasharray="${len-gap} ${C-len+gap}" stroke-dashoffset="${-at}" transform="rotate(-90 100 100)" data-sl="${x.n}" data-val="${man(x.v)}" data-p="${p}"><title>${x.n} ${man(x.v)}（${p}）</title></circle>`;
+    at += len; return g;
+  }).join("");
+  return `<div class="donut ${cls||""}">${head}<div class="dbody">
+    <svg viewBox="0 0 200 200" role="img" aria-label="${title}の円グラフ">${arcs}
+      <text class="d1" x="100" y="90" data-o="${title}">${title}</text><text class="d2" x="100" y="111" data-o="${man(total)}">${man(total)}</text><text class="d3" x="100" y="127" data-o=""></text></svg>
+    <div class="dleg">${its.map(x => `<div><span><span class="dot" style="background:${x.c}"></span>${x.n}</span><b>${man(x.v)}</b><span class="muted">${(x.v/total*100).toFixed(1)}%</span></div>`).join("")}</div></div>
+    ${neg.length ? `<div class="muted small">マイナスの ${neg.map(x => `${x.n} ${man(x.v)}`).join("、")} は、円グラフに入れていません。</div>` : ""}</div>`;
+}
+// 切れ目に触れると、真ん中にその名前と金額を出す
+document.addEventListener("pointerover", e => {
+  const c = e.target.closest && e.target.closest("[data-sl]"), svg = e.target.closest && e.target.closest(".donut svg");
+  document.querySelectorAll(".donut svg").forEach(g => { const on = g===svg && c, t = k => g.querySelector(k);
+    const set = (k, v) => { const el = t(k); if (el) el.textContent = on ? v : el.dataset.o; };
+    set(".d1", on && c.dataset.sl); set(".d2", on && c.dataset.val); set(".d3", on && c.dataset.p); });
+});
+// 注文の欄に銘柄を足す（「計画に使う」を付ける）
+function addFundRow(){
+  const off = S.funds.filter(f => f.kind==="fund" && !f.inPlan);
+  return `<div class="erow"><select data-act="planFund" aria-label="銘柄を追加"><option value="">＋ 銘柄を追加</option>${off.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}<option value="__new">一覧にない銘柄を新しく入れる…</option></select></div>`;
+}
+// 持っている銘柄の色。選んだ色（とS&P500・NASDAQの紫）が先。残りは6色を順に使い、足りなければ小さい銘柄を「その他」の灰色にする
+function fundColors(){
+  const col = {}, used = new Set();
+  S.funds.forEach(f => { const c = fixedColor(f); if (c) { col[f.id] = c; used.add(c.toLowerCase()); } });
+  const pal = PIE.filter(c => !used.has(c)), size = f => Math.max(valueOf(f), num(f.cost));
+  const linked = S.funds.filter(f => !col[f.id] && colorRoot(f)!==f);
+  const free = S.funds.filter(f => !col[f.id] && !linked.includes(f) && (size(f) > 0 || linked.some(x => colorRoot(x)===f && size(x) > 0)));
+  const top = free.length<=pal.length ? free : free.slice().sort((a,b)=>size(b)-size(a)).slice(0, pal.length);
+  let i = 0; free.forEach(f => col[f.id] = top.includes(f) ? pal[i++] : PIE_REST);
+  linked.forEach(f => { const c = col[colorRoot(f).id]; if (c) col[f.id] = c; });
+  return col;
+}
+function portfolioHtml(){
+  const t = totals(), all = S.funds.map(f => ({ f, v:valueOf(f), c:num(f.cost) }));
+  const byG = { core:0, sat:0, other:0 }; all.forEach(x => byG[x.f.group] += x.v);
+  const held = all.filter(x => x.v>0 || x.c>0), col = fundColors();
+  const shown = held.filter(x => col[x.f.id]!==PIE_REST), rest = held.filter(x => col[x.f.id]===PIE_REST);
+  const items = k => shown.map(x => ({ n:esc(x.f.name), v:x[k], c:col[x.f.id] })).concat(rest.length ? [{ n:`その他（${rest.length}銘柄）`, v:rest.reduce((a,x)=>a+x[k],0), c:PIE_REST }] : []);
+  const noCost = held.filter(x => x.v>0 && !x.c);
+  const rows = all.filter(x => x.v>0 || x.c>0 || x.f.inPlan).map(({f,v}) => {
+    const g = v - f.cost, ind = f.kind==="fund" ? indicators(f) : null;
+    return `<tr><td class="l"><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)}${f.kind==="btc"&&f.qty?`<div class="muted small">${f.qty} BTC</div>`:""}</td>
+      <td>${man(v)}</td><td>${f.cost?man(f.cost):"-"}</td><td>${t.invest>0?(v/t.invest*100).toFixed(1)+"%":"-"}</td>
+      <td class="${sign(g)}">${f.cost?man(g):"-"}<div class="small ${sign(g)}">${f.cost?pct(g/f.cost):""}</div></td>
+      <td class="${ind?sign(ind.chg):""}">${ind?pct(ind.chg,2):"-"}</td></tr>`;
+  }).join("");
+  return `<div class="card">
+    <h2>ポートフォリオ</h2>
+    <div class="donuts">${donut("評価額", items("v"))}${donut("元本", items("c"))}</div>
+    ${noCost.length ? `<div class="muted small">元本が入っていない銘柄（${noCost.map(x=>esc(x.f.name)).join("、")}）は、元本の円グラフに出ません。</div>` : ""}
+    <div class="muted small" style="margin:10px 0 8px">${["core","sat","other"].map(g=>`${GROUP_LABEL[g]} ${man(byG[g])}（${t.invest>0?(byG[g]/t.invest*100).toFixed(1):0}%）`).join("　")}</div>
+    <div class="scroll"><table>
+      <tr><th class="l">銘柄</th><th>評価額</th><th>元本</th><th>割合</th><th>含み益</th><th>前日比</th></tr>
+      ${rows || `<tr><td class="l muted" colspan="6">「設定」で評価額を入れると表示されます</td></tr>`}
+      <tr><td class="l"><b>計</b></td><td><b>${man(t.invest)}</b></td><td><b>${man(t.cost)}</b></td><td></td><td class="${sign(t.gain)}"><b>${man(t.gain)}</b></td><td></td></tr>
+    </table></div>
+    <div class="muted small" style="margin-top:6px">評価額は「口数×基準価額」で計算した目安です。注文後の口数は推定なので、ずれたら「設定」でSBI証券の口数か評価額に直してください。</div>
+  </div>`;
+}
+
+function trendSvg(){
+  const keys = Object.keys(S.snaps).sort().slice(-24);
+  if (keys.length < 2) return `<div class="muted">毎月の記録がたまると、ここにグラフが出ます（ページを開くたびに、その月の値を自動で記録します）。</div>`;
+  const W = 760, H = 200, pl = 46, pb = 22, n = keys.length, bw = (W-pl-10)/n;
+  const max = Math.max(...keys.map(k => S.snaps[k].total), 1);
+  const y = v => H - pb - (v/max)*(H-pb-10);
+  let g = "";
+  for (let i=0;i<=4;i++){ const v = max*i/4; g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#2a3039"/><text x="${pl-6}" y="${y(v)+4}" fill="#8b95a3" font-size="11" text-anchor="end">${Math.round(v/10000)}万</text>`; }
+  keys.forEach((k,i) => {
+    const s = S.snaps[k], x = pl + i*bw + bw*0.15, w = bw*0.7;
+    g += `<rect x="${x}" y="${y(s.invest)}" width="${w}" height="${H-pb-y(s.invest)}" fill="${assetColor("invest")}"><title>${k} 投資 ${man(s.invest)}</title></rect>`;
+    g += `<rect x="${x}" y="${y(s.invest+s.cash)}" width="${w}" height="${y(s.invest)-y(s.invest+s.cash)}" fill="#4a5361"><title>${k} 現金 ${man(s.cash)}</title></rect>`;
+    if (n<=12 || i%2===0) g += `<text x="${x+w/2}" y="${H-6}" fill="#8b95a3" font-size="11" text-anchor="middle">${+k.slice(5)}月</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>
+    <div class="muted small"><span class="dot" style="background:${assetColor("invest")}"></span>投資資産　<span class="dot" style="background:#4a5361"></span>現金（口座・机）</div>`;
+}
+
+/* ----- 投資計画（カレンダー） ----- */
+// 計画は「注文日」ごとに持つ。約定日は銘柄ごとに、注文日の次の（海外も開いている）営業日
+let planYm = null, selDay = null, ordOpen = false;   // ordOpen：注文予定の一覧を開いているか
+function nextValid(d, f){ let x = new Date(d); while(!validDay(x, f)) x = addDays(x,1); return x; }          // d を含む
+function prevValid(d, f){ let x = addDays(d,-1); while(!validDay(x, f)) x = addDays(x,-1); return x; }       // d を含まない
+const JPF = { hol:"none" };
+// 約定日 T の前の営業日（日本の休日だけで見た注文日）
+function orderDayFor(T){ return prevValid(pd(T), JPF); }
+// その月の約定日（約定させたい曜日で、日本の営業日）
+// 計画に使う銘柄が、海外の休みで1つも約定しない日か
+function deadDay(d){ const fs = planFunds(); return isJpBiz(d) && fs.length > 0 && !fs.some(f => validDay(d, f)); }
+function tradeDatesOf(ym){
+  const [y,m] = ym.split("-").map(Number), out = [];
+  for (let d = new Date(y, m-1, 1); d.getMonth()===m-1; d = addDays(d,1)) if (isJpBiz(d) && !deadDay(d) && S.tradeDays.includes(d.getDay())) out.push(ds(d));
+  return out;
+}
+// 注文日 O にその銘柄を注文したときの約定日。O が海外休日なら注文できない
+function fundTrade(f, O){
+  const o = pd(O), can = validDay(o, f), trade = nextValid(addDays(o,1), f), jp = nextValid(addDays(o,1), JPF);
+  return { can, trade, shifted: ds(trade)!==ds(jp) };
+}
+function dayItems(pl, O){
+  return Object.entries(pl.days[O]||{}).map(([fid,v]) => ({ f:fundById(fid), amt:num(v) })).filter(x => x.f && x.amt)
+    .map(x => Object.assign(x, fundTrade(x.f, O)));
+}
+// 注文する日（約定させたい曜日の前の営業日）
+function orderDatesOf(ym){
+  const [y,m] = ym.split("-").map(Number), out = [];
+  for (let d = new Date(y, m-1, 1); d.getMonth()===m-1; d = addDays(d,1))
+    if (isJpBiz(d) && S.tradeDays.includes(nextValid(addDays(d,1), JPF).getDay())) out.push(ds(d));
+  return out;
+}
+function planOf(ym){
+  const pl = S.plans[ym] || (S.plans[ym] = { amts:{ ...(S.amts||{}) }, days:{}, done:{}, byOrder:true });
+  pl.days = pl.days || {}; pl.done = pl.done || {};
+  return pl;
+}
+// 注文 O の銘柄 f をどの口座で買うか。注文ごとに選んだ口座がなければ、設定の区分。注文済みなら記録した口座
+function accOf(O, f){
+  const p = S.plans[O.slice(0,7)]; if (!p) return f.nisa;
+  const ids = (p.done||{})[O], t = Array.isArray(ids) && S.tx.find(x => ids.includes(x.id) && x.fundId===f.id);
+  return t ? t.nisa : ((p.acc||{})[O]||{})[f.id] || f.nisa;
+}
+function setAcc(O, f, v){
+  const p = planOf(O.slice(0,7)); p.acc = p.acc || {}; const m = p.acc[O] = p.acc[O] || {};
+  if (!v || v===f.nisa) delete m[f.id]; else m[f.id] = v;
+  if (!Object.keys(m).length) delete p.acc[O];
+}
+// 注文を移すとき、選んだ口座も一緒に移す。hadAmt＝移す先にもう同じ銘柄の金額があった
+function moveAcc(O, O2, f, hadAmt){
+  const a = accOf(O, f), b = accOf(O2, f); setAcc(O, f, ""); if (O===O2) return setAcc(O, f, a);
+  if (hadAmt && a!==b) alert(`${f.name}：移す先（${md(O2)}の注文）は${NISA_LABEL[b]}なので、合わせて${NISA_LABEL[b]}になります。違うときは、注文の欄で選び直してください。`);
+  else setAcc(O2, f, a);
+}
+const accNote = (O, f) => accOf(O, f)!==f.nisa ? `（${NISA_LABEL[accOf(O, f)]}）` : "";   // 設定と違う口座のときだけ書く
+const accSelect = (O, f, off) => `<select class="acc" data-act="ordAcc" data-t="${O}" data-f="${f.id}" aria-label="${esc(f.name)}の口座" ${off?"disabled":""}>${Object.entries(NISA_LABEL).map(([k,l]) => `<option value="${k}" ${accOf(O,f)===k?"selected":""}>${l}</option>`).join("")}</select>`;
+function dayTotal(pl, O){ return Object.values(pl.days[O]||{}).reduce((a,b)=>a+num(b),0); }
+// 注文の締切は銘柄ごと（設定で変えられる。決めていなければ15時）
+function cutAt(d, f){ const [h, m] = ((f && f.cut) || "15:00").split(":").map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m); }
+const clock = t => `${t.getHours()}時${t.getMinutes() ? pad(t.getMinutes())+"分" : ""}`;
+// 注文 O の締切。締切が違う銘柄が混ざっているときは、いちばん早いものに合わせる
+function orderCloseAt(O){
+  const its = dayItems(planOf(O.slice(0,7)), O), fs = its.length ? its.map(x => x.f) : [JPF];
+  return new Date(Math.min(...fs.map(f => cutAt(pd(O), f).getTime())));
+}
+// 注文 O を出せるようになる時刻。前の営業日の締切より前に出すと、1つ前の日の注文になってしまう（海外休日は銘柄ごとに見て、いちばん遅いものに合わせる）
+function orderOpenAt(O){
+  const its = dayItems(planOf(O.slice(0,7)), O).filter(x => x.can), fs = its.length ? its.map(x => x.f) : [JPF];
+  return new Date(Math.max(...fs.map(f => cutAt(prevValid(pd(O), f), f).getTime())));
+}
+// 注文を出せる期間「12/17(木)15時 ～ 12/18(金)15時」。f があればその銘柄だけで見る
+const orderSpan = (O, f) => { const a = f ? cutAt(prevValid(pd(O), f), f) : orderOpenAt(O), b = f ? cutAt(pd(O), f) : orderCloseAt(O); return `${md(ds(a))}${clock(a)} ～ ${md(O)}${clock(b)}`; };
+const openLabel = t => `${md(ds(t))}${clock(t)}から押せます`;
+// 「注文した」ボタン。注文できる時刻になるまで押せない
+function doneBtn(O, cls, text){
+  const t = orderOpenAt(O), wait = t > new Date();
+  return `<button class="${cls}" data-act="doneDay" data-v="${O}" ${wait?`disabled data-open="${t.getTime()}"`:""}>${text}</button>${wait?` <span class="small openNote"><span>🔒 ${openLabel(t)}</span> <button class="mini" data-act="early" data-v="${O}">📅 約定日を変えて注文</button></span>`:""}`;
+}
+// ページを開いたままでも、時刻になったら押せるようにする
+setInterval(() => document.querySelectorAll("[data-open]").forEach(b => {
+  if (+b.dataset.open > Date.now()) return;
+  b.disabled = false; delete b.dataset.open; const n = b.nextElementSibling; if (n && n.classList.contains("openNote")) n.remove();
+}), 15000);
+// まだ注文していない予定（注文日順）。1週間以内に過ぎたものも入れる
+function upcomingOrders(){
+  const out = [], from = ds(addDays(today(),-7));
+  [nextYm(ymOf(today()),-1), ymOf(today()), nextYm(ymOf(today()))].forEach(ym => {
+    const pl = S.plans[ym]; if (!pl || !pl.days) return;
+    Object.keys(pl.days).forEach(O => {
+      const amt = dayTotal(pl, O);
+      if (amt>0 && !(pl.done||{})[O] && O >= from) out.push({ O, amt, order: pd(O) });
+    });
+  });
+  return out.sort((a,b) => a.order - b.order);
+}
+
+/* ----- 毎月の積立 ----- */
+function tsumiDate(it, ym){
+  const f = fundById(it.fundId); if (!f) return null;
+  const [y,m] = ym.split("-").map(Number), last = new Date(y, m, 0).getDate();
+  return nextValid(new Date(y, m-1, Math.min(Math.max(1, num(S.tsumi.day)||7), last)), f);
+}
+function applyTsumi(){
+  const cur = ymOf(today());
+  (S.tsumi.items||[]).forEach(it => {
+    const f = fundById(it.fundId); if (!f || !num(it.amt) || !it.since) return;
+    for (let ym = it.since; ym <= cur; ym = nextYm(ym)){
+      const key = ym+"|"+it.id; if (S.tsumi.done[key]) continue;
+      const od = tsumiDate(it, ym); if (!od || od > today()) continue;
+      const amt = num(it.amt), nav = navOf(f), units = nav ? amt/nav*10000 : 0;
+      f.units += units; f.cost += amt;
+      const t = { d:ds(od), t:"buy", amt, fundId:f.id, units, nisa:f.nisa, settle:ds(settleDate(od, f.days, f)), trade:ds(nextValid(addDays(od,1), f)), memo:"積立："+f.name, tsumi:it.id, pay:it.pay };
+      if (it.pay==="card") { addTx({ d:ds(od), t:"expense", amt, memo:"積立（カード）："+f.name, card:true, tsumiKey:key }); S.bank -= amt; }
+      else if (it.pay!=="point") S.sec -= amt;
+      addTx(t); S.tsumi.done[key] = t.id;
+    }
+  });
+}
+function undoTsumi(key){
+  const id = S.tsumi.done[key], t = S.tx.find(x => x.id===id);
+  if (t){
+    const f = fundById(t.fundId); if (f){ f.units -= t.units; f.cost -= t.amt; }
+    if (t.pay==="card"){ const e = S.tx.find(x => x.tsumiKey===key); if (e){ S.bank += e.amt; S.tx = S.tx.filter(x => x!==e); } }
+    else if (t.pay!=="point") S.sec += t.amt;
+    S.tx = S.tx.filter(x => x.id!==id);
+  }
+  S.tsumi.done[key] = "skip";   // その月はもう自動で入れない
+}
+
+// 約定日の週（日曜はじまり）ごとの金額（万）。前後の月の計画と積立も入れる
+const weekOf = T => { const d = pd(T); return ds(addDays(d, -d.getDay())); };
+function weekLoads(ym){
+  const L = {}, add = (T, x) => { const w = weekOf(T); L[w] = r1((L[w]||0) + x); };
+  [nextYm(ym,-1), ym, nextYm(ym)].forEach(m => {
+    const p = S.plans[m]; if (p) Object.keys(p.days||{}).forEach(O => dayItems(p, O).forEach(x => add(ds(x.trade), x.amt)));
+    (S.tsumi.items||[]).forEach(it => { const f = fundById(it.fundId), od = f && num(it.amt) ? tsumiDate(it, m) : null;
+      if (od && S.tsumi.done[m+"|"+it.id]!=="skip") add(ds(nextValid(addDays(od,1), f)), num(it.amt)/10000); });
+  });
+  return L;
+}
+const planFunds = () => S.funds.filter(f => f.kind==="fund" && f.inPlan);
+const unitOf = (f, units) => (f && units && units[f.id]) || num(S.unit) || 1;   // 1回に買う単位（万）。ルールで決めた銘柄はその単位
+// その月の、まだ注文していない日へ振り分ける（注文済みと、締切を過ぎた日はそのまま数に入れる）
+const openDay = (pl, O) => !pl.done[O] && orderCloseAt(O) > new Date();
+// 週ごとの合計（積立と前後の月も入れて）がそろうように、1回の単位ずつ、いちばん少ない週へ入れていく
+function distribute(ym){
+  const pl = planOf(ym), days = orderDatesOf(ym).filter(O => openDay(pl, O));
+  if (!days.length) return false;
+  const { alloc, sig, units } = ruleAllocation(planFunds(), ym);
+  Object.keys(pl.days).forEach(O => { if (openDay(pl, O)) delete pl.days[O]; });
+  const put = placedIn(pl), week = weekLoads(ym), day = {}, cnt = {}, now = new Date();   // cnt：その日・その週に同じ銘柄を入れた回数
+  const jobs = planFunds().map(f => ({ f, u:unitOf(f, units), all:num(alloc[f.id]), left:Math.max(0, r1(num(alloc[f.id]) - (put[f.id]||0))),
+    to: days.filter(O => fundTrade(f, O).can && cutAt(pd(O), f) > now).map(O => ({ O, w:weekOf(ds(fundTrade(f, O).trade)) })) })).filter(j => j.left && j.to.length);
+  while (jobs.some(j => j.left > 0.001)){
+    const j = jobs.filter(x => x.left > 0.001).reduce((a,b) => b.left/b.all > a.left/a.all + 1e-9 ? b : a), x = r1(Math.min(j.u, j.left));
+    const n = k => cnt[j.f.id+k] || 0, min = Math.min(...j.to.map(t => n(t.O)));
+    const key = t => [r1((week[t.w]||0) + (n(t.O) > min ? j.u*0.9 : 0)), n(t.w), n(t.O), day[t.O]||0];   // 同じ日に同じ銘柄が重なる分は、少しだけ後回し
+    const best = j.to.reduce((a,b) => { const p = key(a), q = key(b), i = p.findIndex((v,k) => Math.abs(v-q[k]) > 1e-9); return i>=0 && q[i] < p[i] ? b : a; });
+    const c = pl.days[best.O] = pl.days[best.O] || {}; c[j.f.id] = r1(num(c[j.f.id]) + x);
+    week[best.w] = r1((week[best.w]||0) + x); day[best.O] = (day[best.O]||0) + x; cnt[j.f.id+best.w] = n(best.w) + 1; cnt[j.f.id+best.O] = n(best.O) + 1; j.left = r1(j.left - x);
+  }
+  evenGaps(ym, pl, jobs);
+  pl.ruleSig = sig; return true;
+}
+// 週ごとの合計は変えずに、約定の間隔（全体と銘柄ごと）がそろうように日を入れ替える
+// できる入れ替え：同じ週の別の日へ1回分を移す／合計の並びが変わらない別の週へ移す（例：1万と0万の週が0万と1万になる）／違う日の2銘柄を同じ額だけ交換する
+function evenGaps(ym, pl, jobs){
+  if (!jobs.length) return;
+  const nd = T => Math.round(pd(T).getTime()/864e5), mine = new Set(jobs.flatMap(j => j.to.map(t => t.O))), ids = new Set(jobs.map(j => j.f.id)), fixed = [];   // 動かさない約定日
+  [nextYm(ym,-1), ym, nextYm(ym)].forEach(m => {
+    const p = S.plans[m]; if (p) Object.keys(p.days||{}).forEach(O => dayItems(p, O).forEach(x => { if (m!==ym || !mine.has(O) || !ids.has(x.f.id)) fixed.push([x.f.id, nd(ds(x.trade))]); }));
+    (S.tsumi.items||[]).forEach(it => { const f = fundById(it.fundId), od = f && num(it.amt) ? tsumiDate(it, m) : null; if (od && S.tsumi.done[m+"|"+it.id]!=="skip") fixed.push([f.id, nd(ds(nextValid(addDays(od,1), f)))]); });
+  });
+  const J = jobs.map(j => { const c = j.to.map(t => ({ O:t.O, w:t.w, n:nd(ds(fundTrade(j.f, t.O).trade)), a:num((pl.days[t.O]||{})[j.f.id]) })); return { f:j.f, u:j.u, c, sum:c.reduce((a,x)=>a+x.a,0) }; }).filter(j => j.sum > 0);
+  if (!J.length) return;
+  const all = J.flatMap(j => j.c.map(x => x.n)), lo = Math.min(...all) - 2, hi = Math.max(...all) + 2, nDay = new Set(all).size, tot = J.reduce((a,j)=>a+j.sum,0);
+  const near = fx => { const a = fx.filter(n => n < lo+2 && n >= lo-14), b = fx.filter(n => n > hi-2 && n <= hi+14); return { mid:fx.filter(n => n >= lo+2 && n <= hi-2), a:a.length ? Math.max(...a) : null, b:b.length ? Math.min(...b) : null }; };
+  const gaps = (ns, e) => {   // 間隔の2乗の合計。端に前後の月の約定がなければ、半分の間隔とみなす
+    const l = [...new Set(ns.concat(e.mid))].sort((a,b)=>a-b); if (!l.length) return 0;
+    let c = e.a==null ? 2*(l[0]-lo)**2 : (l[0]-e.a)**2; for (let i=1; i<l.length; i++) c += (l[i]-l[i-1])**2;
+    return c + (e.b==null ? 2*(hi-l[l.length-1])**2 : (e.b-l[l.length-1])**2);
+  };
+  const eAll = near(fixed.map(x => x[1])); J.forEach(j => j.e = near(fixed.filter(x => x[0]===j.f.id).map(x => x[1])));
+  const cost = () => {
+    const day = {}; let c = 0;
+    J.forEach(j => { const ns = []; j.c.forEach(x => { if (x.a > 0.001) { ns.push(x.n); day[x.n] = (day[x.n]||0) + x.a; c += 15*(x.a*j.c.length/j.sum)**2; } }); c += gaps(ns, j.e); });   // 同じ日に同じ銘柄が重なるほど大きくなる
+    Object.values(day).forEach(v => c += 15*(v*nDay/tot)**2);
+    return c + gaps(Object.keys(day).map(Number), eAll);
+  };
+  const W = weekLoads(ym), mv = (x, y, v) => { x.a = r1(x.a - v); y.a = r1(y.a + v); W[x.w] = r1((W[x.w]||0) - v); W[y.w] = r1((W[y.w]||0) + v); };
+  const okMove = (x, y, v) => y!==x && x.a > v-0.001 && (y.w===x.w || Math.abs((W[y.w]||0) + v - (W[x.w]||0)) < 0.001);
+  let now = cost();
+  for (let step=0; step<200; step++){
+    let best = null; const mvs = [], tryIt = (go, back) => { go(); const c = cost(); back(); if (c < (best ? best.c : now) - 1e-6) best = { c, go }; };
+    J.forEach((j, ji) => j.c.forEach(x => { if (!(x.a > 0.001)) return; const v = Math.min(j.u, x.a);
+      j.c.forEach(y => { if (okMove(x,y,v)) { mvs.push([x,y,v]); tryIt(() => mv(x,y,v), () => mv(y,x,v)); } });
+      J.slice(ji+1).forEach(k => { const kx = k.c.find(q => q.O===x.O); if (!kx) return;
+        k.c.forEach(z => { const jz = z!==kx && z.a > 0.001 && Math.abs(Math.min(k.u, z.a) - v) < 0.001 && j.c.find(q => q.O===z.O);
+          if (jz && jz.w===z.w && kx.w===x.w) tryIt(() => { mv(x,jz,v); mv(z,kx,v); }, () => { mv(jz,x,v); mv(kx,z,v); }); }); });
+    }));
+    // 1つずつでは良くならないとき、2つ同時に動かしてみる（数が多いときはしない）
+    if (!best && mvs.length <= 80) mvs.forEach(([x,y,v]) => { mv(x,y,v);
+      J.forEach(j => j.c.forEach(p => { if (!(p.a > 0.001)) return; const q = Math.min(j.u, p.a); j.c.forEach(z => { if (!okMove(p,z,q)) return; mv(p,z,q); const c = cost(); mv(z,p,q);
+        if (c < (best ? best.c : now) - 1e-6) best = { c, go:() => { mv(x,y,v); mv(p,z,q); } }; }); })); mv(y,x,v); });
+    if (!best) break; best.go(); now = best.c;
+  }
+  J.forEach(j => j.c.forEach(x => { const c = pl.days[x.O] || {}; if (x.a > 0.001) c[j.f.id] = x.a; else delete c[j.f.id]; if (Object.keys(c).length) pl.days[x.O] = c; else delete pl.days[x.O]; }));
+}
+// その月に注文済みの額（万）。plan＝計画の注文、tsumi＝積立、other＝計画にない買いもの
+function orderedIn(ym){
+  const o = {}, add = (t, k) => { const x = o[t.fundId] = o[t.fundId] || { plan:0, tsumi:0, other:0 }; x[k] = r1(x[k] + t.amt/10000); }, ids = new Set(Object.values((S.plans[ym]||{}).done||{}).flat());
+  S.tx.forEach(t => { if (t.t!=="buy") return; if (ids.has(t.id)) add(t, "plan"); else if (t.d.slice(0,7)===ym && (t.tsumi || t.manual)) add(t, t.tsumi ? "tsumi" : "other"); });
+  return o;
+}
+function placedIn(pl){ const o = {}; Object.values(pl.days).forEach(c => Object.entries(c).forEach(([id,v]) => o[id] = r1((o[id]||0) + num(v)))); return o; }
+// 1日の合計 total（万）を、月の目標までの残りが多い銘柄から順に、1回の単位ずつ分ける。put は書きかえる
+function fitDay(total, funds, alloc, put, units){
+  const out = {}, left = f => r1(num(alloc[f.id]) - (put[f.id]||0)); let rem = r1(total);
+  while (rem > 0.001 && funds.length){
+    let c = funds.filter(f => left(f) > 0); const fresh = c.filter(f => !out[f.id]); if (fresh.length) c = fresh;
+    const f = c.length ? c.reduce((a,b) => left(b)/num(alloc[b.id]) > left(a)/num(alloc[a.id]) + 1e-9 ? b : a) : funds.reduce((a,b) => num(alloc[b.id]) > num(alloc[a.id]) ? b : a);
+    const x = r1(c.length ? Math.min(unitOf(f, units), rem, left(f)) : rem);
+    out[f.id] = r1((out[f.id]||0) + x); put[f.id] = r1((put[f.id]||0) + x); rem = r1(rem - x);
+  }
+  return out;
+}
+// ルールの当てはまり方が、計画に反映したときから変わったか
+function ruleState(ym){
+  const pl = S.plans[ym], a = pl && P ? ruleAllocation(planFunds(), ym) : { notes:[], sig:"" };
+  a.stale = !!(pl && P && a.sig !== (pl.ruleSig||"") && Object.keys(pl.days||{}).some(O => dayTotal(pl, O) && openDay(pl, O)));
+  return a;
+}
+function planHtml(){
+  const t = today(), tStr = ds(t), now = new Date();
+  if (!planYm) planYm = ymOf(t);
+  const ym = planYm, pl = planOf(ym), [year, mon] = ym.split("-").map(Number);
+  const funds = S.funds.filter(f => f.kind==="fund" && f.inPlan);
+  const dl = {}; S.funds.forEach(f => { if (f.kind==="fund") dl[f.id] = yearEndDeadline(f, year); });
+  const odates = orderDatesOf(ym);
+  if (!selDay || (selDay.slice(0,7)!==ym && selDay.slice(0,7)!==nextYm(ym,-1))) selDay = odates.find(x => x >= tStr) || odates[0] || null;
+
+  // 約定日ごとのまとめ（前後の月の注文から）
+  const tradeMap = {};
+  [nextYm(ym,-1), ym, nextYm(ym)].forEach(m => {
+    const p = S.plans[m]; if (!p || !p.days) return;
+    Object.keys(p.days).forEach(O => dayItems(p, O).forEach(x => {
+      const k = x.can ? ds(x.trade) : ds(nextValid(addDays(pd(O),1), JPF)); if (k.slice(0,7)!==ym) return;
+      const g = tradeMap[k] = tradeMap[k] || { amt:0, done:true, orders:[], irr:[], cant:[] };
+      g.amt += x.amt; if (!(p.done||{})[O]) g.done = false;
+      if (!g.orders.includes(O)) g.orders.push(O);
+      if (!x.can) g.cant.push(x.f.name);
+      else if (O !== ds(orderDayFor(k))) { if (!g.irr.includes(O)) g.irr.push(O); }   // いつもの「前の営業日」と違う注文日
+    }));
+  });
+  // 積立（この月の約定日）
+  const tsumiMap = {};
+  (S.tsumi.items||[]).forEach(it => {
+    if (!num(it.amt)) return;
+    const f = fundById(it.fundId);
+    [nextYm(ym,-1), ym].forEach(m => {
+      const od = tsumiDate(it, m); if (!od || !f) return;
+      const k = ds(nextValid(addDays(od,1), f)); if (k.slice(0,7)!==ym) return;
+      const g = tsumiMap[k] = tsumiMap[k] || { amt:0, done:true };
+      g.amt += num(it.amt)/10000; const st = S.tsumi.done[m+"|"+it.id];
+      if (!(it.since && m < it.since) && (!st || st==="skip")) g.done = false;
+    });
+  });
+
+  // 計画にない買いもの（約定日ごと）
+  const buys = S.tx.filter(x => x.t==="buy" && x.manual && (x.trade||x.d).slice(0,7)===ym), buyMap = {};
+  buys.forEach(x => { const k = x.trade||x.d; buyMap[k] = (buyMap[k]||0) + x.amt/10000; });
+
+  // カレンダー（日曜はじまり・約定日だけ）
+  const first = new Date(year, mon-1, 1);
+  let d = addDays(first, -first.getDay()), cells = "";
+  for (let i=0; i<42; i++, d = addDays(d,1)){
+    if (i>=35 && d.getMonth()!==mon-1) break;
+    const s = ds(d), inM = d.getMonth()===mon-1, dead = deadDay(d) && !tradeMap[s] && !tsumiMap[s] && !buyMap[s], biz = isJpBiz(d) && !dead;   // 予定が入っている日は、直せるように押せるままにする
+    const isT = inM && biz && S.tradeDays.includes(d.getDay());
+    const tr = inM ? tradeMap[s] : null, ts = inM ? tsumiMap[s] : null;
+    const miss = tr && !tr.done && tr.orders.some(O => { const p = planOf(O.slice(0,7)); return !p.done[O] && orderCloseAt(O) < now; });
+    const irr = tr && (tr.irr.length || tr.cant.length);
+    const nextYear = tr && mon===12 && tr.orders.some(O => dayItems(planOf(O.slice(0,7)), O).some(x => accOf(O, x.f)!=="none" && dl[x.f.id] && pd(O) > dl[x.f.id]));
+    const usHol = inM && (biz || dead) && (US_HOL.has(s) || US_BANK.has(s));
+    const sel = selT ? selT===s : (selDay && tr && tr.orders.includes(selDay));
+    const cls = ["cd", inM?"":"out", biz?"":"hol", isT?"trade":"", s===tStr?"today":"", sel?"sel":"", nextYear?"ny":"", irr?"irr":""].join(" ");
+    const canDrag = inM && biz && (calEdit===s || tr) && !(tr && tr.done);   // 入力中のマスも移せる
+    cells += `<div class="${cls}" ${inM&&biz?`data-act="selTrade" data-v="${s}"`:""} ${canDrag?`data-drag="${tr?tr.orders[0]:""}" data-kind="t" data-tr="${s}"`:""}>
+      <div class="dn">${d.getDate()}${!biz&&!dead&&inM&&d.getDay()%6!==0?'<span class="hl">休</span>':""}${usHol?'<span class="hl" title="米国の休場日">米休</span>':inM&&dead?'<span class="hl" title="英国の休日">英休</span>':""}</div>
+      ${calEdit===s && !(tr && tr.done) ? `<input class="cin" data-act="cval" data-t="${s}" value="${tradeAmt(s).a?fmtMan(tradeAmt(s).a):""}" inputmode="decimal" enterkeyhint="next">`
+        : tr ? `<span class="pill ${tr.done?"done":"t"}">${tr.done?"✓":""}約<span class="pn">${fmtMan(tr.amt)}</span></span>` : ""}
+      ${ts ? `<span class="pill ${ts.done?"done":"s"}">${ts.done?"✓":""}積<span class="pn">${fmtMan(ts.amt)}</span></span>` : ""}
+      ${inM && buyMap[s] ? `<span class="pill b">買<span class="pn">${fmtMan(Math.round(buyMap[s]*10)/10)}</span></span>` : ""}
+      ${tr && tr.cant.length ? `<span class="pill w">注文不可</span>` : tr && tr.irr.length ? `<span class="pill w">注${md(tr.irr[0]).replace(/\(.\)/,"")}</span>` : ""}
+      ${nextYear ? `<span class="pill ny">来年枠</span>` : ""}
+    </div>`;
+  }
+  const head = "日月火水木金土".split("").map(w => `<div class="ch">${w}</div>`).join("");
+
+  // 選んだ日の注文
+  let editor = `<div class="muted">日付を選んでください。</div>`;
+  if (selDay){
+    const O = selDay, od = pd(O), opl = planOf(O.slice(0,7)), done = opl.done[O], cur = opl.days[O] || {};
+    const rows = funds.map(f => {
+      const v = num(cur[f.id]), ft = fundTrade(f, O);
+      const ny = mon===12 && accOf(O, f)!=="none" && dl[f.id] && od > dl[f.id];
+      const note = !ft.can ? `<div class="small" style="color:var(--down)">✕ この日は海外休日のため注文できません</div>`
+        : `<div class="small ${ft.shifted?"":"muted"}" ${ft.shifted?'style="color:var(--warn)"':""}>→ ${md(ds(ft.trade))} 約定${ft.shifted?"（海外休日でずれます）":""}</div>`;
+      return `<div class="erow ${ny?"nyrow":""}"><div><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)}${accSelect(O, f, done||!ft.can)}${ny?'<span class="tag" style="color:var(--warn)">来年の枠</span>':""}${note}</div>
+        <div style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dcell" data-t="${O}" data-f="${f.id}" value="${yv(v*10000)}" ${done||!ft.can?"disabled":""} style="width:100px"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button><button class="mini" data-act="zero" tabindex="-1" ${done||!ft.can?"disabled":""}>0</button></span> 円</div></div>`;
+    }).join("");
+    const idx = odates.indexOf(O), total = dayTotal(opl,O);
+    const missed = total && !done && orderCloseAt(O) < now;
+    editor = `
+      <div class="row" style="justify-content:space-between">
+        <div><b style="font-size:16px">${orderSpan(O)} に注文</b><div class="muted small">${[...new Set(funds.filter(f=>num(cur[f.id])).map(f=>{ const ft = fundTrade(f,O); return ft.can ? md(ds(ft.trade)) : null; }).filter(Boolean))].map(x=>`→ ${x} 約定`).join("　") || `→ ${md(ds(nextValid(addDays(od,1), JPF)))} 約定`}${isJpBiz(od)?"":"（休みの日です）"}</div></div>
+        <div><button class="mini" data-act="selStep" data-v="-1" ${idx<=0?"disabled":""}>◀ 前の注文日</button> <button class="mini" data-act="selStep" data-v="1" ${idx<0||idx>=odates.length-1?"disabled":""}>次の注文日 ▶</button></div>
+      </div>
+      <div style="margin-top:6px">${rows || `<div class="muted">下の「計画の設定」で「計画に使う」銘柄を選んでください</div>`}
+        ${addFundRow()}
+        <div class="erow"><b>この日の注文額</b><b style="font-size:17px">${yen(total*10000)}</b></div>
+        <div class="erow"><span class="small">うちポイントで払う額（円）<br><span class="muted">この分は証券の買付余力から引きません</span></span><span style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dpts" data-t="${O}" value="${yv(num((opl.points||{})[O])||"")}" ${done?"disabled":""} style="width:90px"><button class="mini plus" data-act="plus" data-step="10" tabindex="-1">＋10</button></span> 円</span></div></div>
+      <div class="row" style="margin-top:8px">
+        ${done ? `<span class="up">✓ 注文済み</span> <button class="mini" data-act="undoDay" data-v="${O}">取り消す</button>` : `${total ? doneBtn(O, "primary", "注文した") : `<button class="primary" disabled>注文した</button>`}
+        ${total?`<span class="muted small">別の日に移す</span><input type="date" id="moveTo" value="${O}"><button class="mini" data-act="moveDay" data-v="${O}">移す</button>`:""}`}
+      </div>
+      ${missed?`<div class="notice red small" style="margin-top:8px;margin-bottom:0">注文日を過ぎています。注文していれば「注文した」を、忘れていたらカレンダーでドラッグするか、「別の日に移す」で移してください。</div>`:""}`;
+  }
+
+  // 約定日を選んでいるときは、その約定日の分だけの欄にする
+  if (selT){
+    const T = selT, parts = tradeParts(T).filter(x => x.f.inPlan || x.v);
+    const rows = parts.map(x => {
+      const early = x.onT && x.O !== ds(orderDayFor(T));
+      const ny = mon===12 && accOf(x.O, x.f)!=="none" && dl[x.f.id] && pd(x.O) > dl[x.f.id];
+      const note = x.onT ? `<div class="small ${early?"":"muted"}" ${early?'style="color:var(--warn)"':""}>注文 ${orderSpan(x.O, x.f)}${early?"（海外休日があるので早め）":""}</div>`
+        : `<div class="small" style="color:var(--down)">この日は約定しません（海外休日。${x.ft.can?md(ds(x.ft.trade)):"別の日"}になります）</div>`;
+      return `<div class="erow ${ny?"nyrow":""}"><div><span class="dot" style="background:${fundColor(x.f)}"></span>${esc(x.f.name)}${accSelect(x.O, x.f, x.done||!x.onT)}${ny?'<span class="tag" style="color:var(--warn)">来年の枠</span>':""}${note}</div>
+        <div style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="tcell" data-t="${T}" data-f="${x.f.id}" value="${yv(x.v*10000)}" ${x.done||!x.onT?"disabled":""} style="width:100px"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button><button class="mini" data-act="zero" tabindex="-1" ${x.done||!x.onT?"disabled":""}>0</button></span> 円</div></div>`;
+    }).join("");
+    const total = parts.reduce((a,x)=>a+x.v,0);
+    const orders = [...new Set(parts.filter(x => x.v).map(x => x.O))].sort();
+    const moveCtl = total && !orders.every(O => planOf(O.slice(0,7)).done[O]) ? `<span class="muted small">別の日に移す</span><input type="date" id="moveToT" value="${T}"><button class="mini" data-act="moveT" data-v="${T}">移す</button>` : "";
+    const ordBlocks = orders.map((O, oi) => { const p = planOf(O.slice(0,7)), done = p.done[O], others = dayItems(p,O).filter(x => !(x.can && ds(x.trade)===T));
+      const missed = !done && orderCloseAt(O) < now;
+      return `<div class="erow"><span class="small">うちポイントで払う額（円）<br><span class="muted">${md(O)}の注文。この分は証券の買付余力から引きません</span></span><span style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dpts" data-t="${O}" value="${yv(num((p.points||{})[O])||"")}" ${done?"disabled":""} style="width:90px"><button class="mini plus" data-act="plus" data-step="10" tabindex="-1">＋10</button></span> 円</span></div>
+        <div class="row" style="margin-top:8px">${done ? `<span class="up">✓ ${md(O)}の注文は注文済み</span> <button class="mini" data-act="undoDay" data-v="${O}">取り消す</button>` : `${doneBtn(O, "primary", `注文した（${md(O)}の注文）`)}`}${oi===orders.length-1 ? moveCtl : ""}</div>
+        ${others.length && !done ? `<div class="muted small">※ ${md(O)}の注文には、ほかの約定日の分（${others.map(x=>`${esc(x.f.name)} ${md(ds(x.can?x.trade:pd(O)))}`).join("、")}）も入っています。押すと一緒に注文済みになります。</div>` : ""}
+        ${missed?`<div class="notice red small" style="margin-top:8px;margin-bottom:0">注文日を過ぎています。注文していれば「注文した」を、忘れていたらカレンダーでドラッグするか、「別の日に移す」で移してください。</div>`:""}`; }).join("");
+    editor = `
+      <div class="row" style="justify-content:space-between"><div><b style="font-size:16px">${md(T)} 約定の分</b><div class="muted small">銘柄ごとの注文日は、各行に出ています</div></div>
+        <div><button class="mini" data-act="tStep" data-v="-1">◀ 前の約定日</button> <button class="mini" data-act="tStep" data-v="1">次の約定日 ▶</button></div></div>
+      <div style="margin-top:6px">${rows || `<div class="muted">下の「計画の設定」で「計画に使う」銘柄を選んでください</div>`}
+        ${addFundRow()}
+        <div class="erow"><b>この日の約定額</b><b style="font-size:17px">${yen(total*10000)}</b></div></div>
+      ${ordBlocks}
+      ${!orders.length && moveCtl ? `<div class="row" style="margin-top:8px">${moveCtl}</div>` : ""}`;
+  }
+
+  // 今月の注文予定（一覧）
+  const list = Object.keys(pl.days).filter(O => dayTotal(pl,O)>0).sort().map(O => {
+    const its = dayItems(pl, O), warn = its.some(x => !x.can || x.shifted);
+    const items = its.map(x => `${esc(x.f.name)} ${x.amt}万${accNote(O, x.f)}<span class="${x.can&&!x.shifted?"muted":""}" ${!x.can?'style="color:var(--down)"':x.shifted?'style="color:var(--warn)"':""}>（${x.can?`${md(ds(x.trade))}約定`:"注文できない日"}）</span>`).join("、");
+    return `<div class="list-item"><div><b>${md(O)} 注文</b> <span class="muted small">${orderSpan(O)}</span>${warn?' <span class="small" style="color:var(--warn)">⚠注意</span>':""}<div class="small">${items}</div></div><div style="white-space:nowrap">${pl.done[O]?'<span class="up small">注文済み</span>':`<b>${dayTotal(pl,O).toFixed(1)}万</b>`}</div></div>`;
+  }).join("");
+  const tsumiList = (S.tsumi.items||[]).filter(it => num(it.amt)).map(it => {
+    const f = fundById(it.fundId), od = tsumiDate(it, ym), key = ym+"|"+it.id, st = S.tsumi.done[key], before = it.since && ym < it.since;
+    return `<div class="list-item"><div><b>${od?md(ds(od)):"-"} 積立</b> ${esc(f?f.name:"?")} <span class="small muted">${{card:"カード",point:"ポイント"}[it.pay]||"証券"}</span></div>
+      <div style="text-align:right;min-width:0">${man(num(it.amt))} ${before ? `<span class="muted small">反映開始前（評価額に入っている前提）</span>` : st && st!=="skip" ? `<span class="up small">反映済み</span> <button class="mini" data-act="undoTsumi" data-v="${key}">取り消す</button>` : st==="skip" ? `<span class="muted small">取り消し済み</span> <button class="mini" data-act="redoTsumi" data-v="${key}">戻す</button>` : `<span class="muted small">自動で反映</span>`}</div></div>`;
+  }).join("");
+  const tsumiSum = (S.tsumi.items||[]).reduce((a,it)=>a+num(it.amt),0);
+  const tsumiInfo = (S.tsumi.items||[]).length ? (S.tsumi.items||[]).map(it => {
+    const f = fundById(it.fundId);
+    if (!f) return `<div class="small" style="color:var(--down)">積立：銘柄が見つかりません（「毎月の積立」で銘柄を選び直してください）</div>`;
+    if (!num(it.amt)) return `<div class="small" style="color:var(--warn)">積立：${esc(f.name)} の金額が0円なので、カレンダーに出ません（「毎月の積立」で金額を入れてください）</div>`;
+    const od = tsumiDate(it, ym), tr = od ? nextValid(addDays(od,1), f) : null;
+    return `<div class="small"><span class="pill s" style="display:inline-block">積</span> ${esc(f.name)} ${man(num(it.amt))}：${od?`${md(ds(od))} 注文 → ${md(ds(tr))} 約定`:"-"}</div>`;
+  }).join("") : `<div class="small muted">積立はまだ登録されていません（下の「毎月の積立」で追加できます）。</div>`;
+
+  const sumAll = Object.keys(pl.days).reduce((a,O)=>a+dayTotal(pl,O),0);
+  const rule = ruleState(ym), rule1 = ruleAllocation(funds, ym), al = rule1.alloc, amts = fitFloor(amtsOf(ym), floorsOf(ym), funds), od1 = orderedIn(ym);
+  const ordO = Object.keys(pl.days).filter(O => dayTotal(pl,O) > 0), ordN = { all:ordO.length, left:ordO.filter(O => !pl.done[O]).length };
+  const baseSum = r1(funds.reduce((a,f)=>a+num(amts[f.id]),0)), odOther = Object.entries(od1).filter(([id]) => !funds.some(f => f.id===id)).map(([id,o]) => `${esc((fundById(id)||{}).name||"?")} ${fmtMan(o.plan+o.tsumi+o.other)}万`);
+  const wl = weekLoads(ym), weeks = [...new Set(Array.from({ length:new Date(year, mon, 0).getDate() }, (_,i) => weekOf(`${ym}-${pad(i+1)}`)))];
+  const goal = r1(funds.reduce((a,f)=>a+num(al[f.id]),0)), rest = r1(goal - sumAll), canPut = odates.some(O => openDay(pl, O));
+  const vx = vixNow();
+  const indRows = funds.map(f => {
+    const r = indicators(f);
+    if (!r) return `<tr><td class="l">${esc(f.name)}</td><td colspan="5" class="muted">データなし</td></tr>`;
+    return `<tr><td class="l">${esc(f.name)}</td><td>${r.nav.toLocaleString()}</td>
+      <td class="${sign(r.chg)}">${pct(r.chg,2)}</td>
+      <td class="${r.dev===null?"":sign(r.dev)}">${r.dev===null?"<span class='muted small'>データ不足</span>":pct(r.dev)}</td>
+      <td>${r.rsi===null?"-":r.rsi.toFixed(1)}</td>
+      <td class="${sign(r.dd)}">${pct(r.dd)}</td></tr>`;
+  }).join("");
+  const nu = nisaUsed(year);
+  const decNote = mon===12 ? `<div class="notice red small"><b>12月：今年のNISA枠で買えるのは、次の日の締切までです。</b><br>${funds.filter(f=>f.nisa!=="none"&&dl[f.id]).map(f=>`${esc(f.name)}：<b>${md(ds(dl[f.id]))}${clock(cutAt(dl[f.id], f))}</b>まで`).join("　")}<br>これより後に注文すると<b>来年の枠</b>になります（受渡日で判定）。来年の枠になる約定日には「来年枠」と出します。</div>` : "";
+
+  return `
+  <div class="card">
+    <h2><button class="mini" data-act="planMove" data-v="-1">◀</button> ${year}年${mon}月の計画 <button class="mini" data-act="planMove" data-v="1">▶</button></h2>
+    ${decNote}
+    <div class="tiles t5">
+      <div class="kpi"><div class="k">積立（自動）</div><div class="v">${man(tsumiSum)}</div></div>
+      <div class="kpi"><div class="k">積立も合わせて</div><div class="v">${man(goal*10000+tsumiSum)}</div></div>
+      <div class="kpi"><div class="k">証券の買付余力</div><div class="v ${S.sec<0?"down":""}">${man(S.sec)}</div></div>
+      <div class="kpi"><div class="k">余剰資金</div><div class="v ${totals().surplus<0?"down":""}">${man(totals().surplus)}</div></div>
+      <div class="kpi"><div class="k">1回の単位</div><select data-act="unit" style="margin-top:2px" aria-label="1回の単位">${UNITS.map(([k,l]) => `<option value="${k}" ${unitOf()===k?"selected":""}>${l}</option>`).join("")}</select></div>
+    </div>
+    <div class="kpi" style="padding:12px;margin-bottom:10px">
+      <div class="amtrow" style="border-bottom:2px solid #5a6676;padding-bottom:10px;margin-bottom:4px"><b>今月の追加投資額<span class="small">(積立を除く)</span></b>
+        <span style="white-space:nowrap"><span class="yenwrap"><input class="num" style="width:74px;font-weight:700" inputmode="decimal" data-act="planTotal" value="${baseSum}" aria-label="今月の追加投資の合計（万）"><button class="mini plus" data-act="plus" data-step="${unitOf()}" tabindex="-1">＋${unitOf()}</button></span> 万</span></div>
+      ${funds.map(f => { const o = od1[f.id] || { plan:0, tsumi:0, other:0 }, u = unitOf(f, rule1.units), left = r1(num(al[f.id]) - o.plan); return `<div class="amtrow"><div><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)}${num(al[f.id])!==num(amts[f.id]) ? ` <span class="small" style="color:var(--warn)">ルールで ${fmtMan(num(al[f.id]))}万</span>` : ""}
+        <div class="small muted">注文済み <b class="${o.plan?"up":""}">${fmtMan(o.plan)}万</b>${num(al[f.id]) || o.plan ? ` ／ 残り ${fmtMan(Math.max(0, left))}万` : ""}${o.tsumi ? `<br>積立 ${fmtMan(o.tsumi)}万 注文済み` : ""}${o.other ? `<br>計画外 ${fmtMan(o.other)}万` : ""}</div></div>
+        <span style="white-space:nowrap"><span class="yenwrap"><input class="num" style="width:74px" inputmode="decimal" data-act="planAmt" data-f="${f.id}" value="${num(amts[f.id])||0}" aria-label="${esc(f.name)}の今月の金額（万）"><button class="mini plus" data-act="plus" data-step="${u}" tabindex="-1">＋${u}</button></span> 万</span></div>`; }).join("")}
+      ${odOther.length ? `<div class="small muted" style="padding:6px 0">ほかに注文済み：${odOther.join("、")}</div>` : ""}
+      ${addFundRow()}
+      <div class="row" style="justify-content:space-between;margin:8px 0 6px"><span class="small">カレンダーに入れた額 <b>${fmtMan(sumAll)}万</b> ／ ${fmtMan(goal)}万${goal!==baseSum ? "（ルール込み）" : ""}</span>
+        <span class="small ${rest<0?"down":rest?"":"up"}" ${rest>0?'style="color:var(--warn)"':""}>${rest>0 ? `あと ${fmtMan(rest)}万 振り分けていません` : rest<0 ? `${fmtMan(-rest)}万 多く入っています` : goal ? "✓ 全部振り分け済み" : ""}</span></div>
+      <div class="bar ${rest<0?"over":""}"><i style="width:${goal ? Math.min(100, sumAll/goal*100) : 0}%"></i></div>
+      <div class="row" style="margin-top:10px">${canPut ? `<button class="${rest?"primary":""}" data-act="planRule">カレンダーに振り分ける</button><button data-act="planCopy">先月の計画をコピー</button>` : ""}<button class="danger" data-act="planClear">空にする</button></div>
+      ${canPut ? `<div class="muted small" style="margin-top:6px">振り分けは、積立と前後の月も入れて、週ごとの合計と、約定の間隔がなるべく同じになるように入れます</div>` : ""}
+    </div>
+    ${rule.notes.length || rule.stale ? `<div class="rulebox"><b>🧭 ${rule.notes.length ? "当てはまっているルール" : "ルールの条件から外れました"}</b>${rule.notes.length ? `<div class="small">${rule.notes.join("<br>")}</div>` : ""}${rule.stale ? `<div><button class="mini primary" style="margin-top:6px" data-act="ruleApply">まだ注文していない日に反映</button></div>` : ""}</div>` : ""}
+    <div class="row" style="margin:2px 0 6px"><span class="muted small">約定させたい曜日</span>${[1,2,3,4,5].map(d => `<button class="mini wd ${S.tradeDays.includes(d)?"on":""}" data-act="wday" data-v="${d}">${WD[d]}</button>`).join("")}</div>
+    <div class="cal">${head}${cells}</div>
+    <div class="small" style="margin:6px 0"><span class="muted">週ごとの合計（約定日・積立と前後の月も入れて）：</span>${weeks.map(w => { const e = ds(addDays(pd(w),6)), q = x => md(x).replace(/\(.\)/,""); return `<span style="white-space:nowrap">${q(w)}〜${q(e)} <b>${fmtMan(wl[w]||0)}万</b></span>`; }).join("　")}</div>
+    <div style="margin:6px 0">${tsumiInfo}</div>
+    <div class="row" style="margin:6px 0"><button class="primary" data-act="ics">📲 注文日をスマホのカレンダーに入れる</button>
+      <span class="muted small">通知</span>${icsAlerts().map((x,i)=>`<span class="yenwrap"><select data-act="icsSet" data-k="d" data-i="${i}"><option value="1" ${x.d?"selected":""}>前の日</option><option value="0" ${x.d?"":"selected"}>注文日</option></select><input type="time" data-act="icsSet" data-k="t" data-i="${i}" value="${x.t}" style="width:100px">${icsAlerts().length>1?`<button class="mini" data-act="icsDel" data-i="${i}" title="この通知を消す">×</button>`:""}</span>`).join("")}<button class="mini" data-act="icsAdd">＋通知を足す</button>
+      <span class="muted small">この時間に通知が鳴ります。時間や計画を変えたら、作り直して入れ直してください</span></div>
+    <div class="legend">
+      <span class="pill t">約</span>約定
+      <span class="pill s">積</span>積立
+      <span class="pill b">買</span>計画にない買いもの
+      <span class="pill done">✓</span>済み
+      <span class="pill w">注○/○</span>この日の約定分は、○/○に注文（海外休日があるので、いつもの前日より早い）
+      <span class="pill w">注文不可</span>海外休日で注文できない銘柄がある（ドラッグで日を移してください）
+      ${mon===12?'<span class="pill ny">来年枠</span>来年のNISA枠になる':""}
+    </div>
+    <div class="muted small">数字は万円。<b>約定日のマスを押すと、マスの中にその日の金額（万円）を入れられます。</b>Enterで次の約定日へ。下の欄で、その約定になる注文（注文日・銘柄ごとの金額）を直せます。注文はふつう約定日の前の営業日です。海外休日でそれより早く注文する必要がある日だけ、赤で「注○/○」（その注文日）と出ます。「約」がある日はドラッグで別の日に移せます。枠つき＝約定させたい曜日、米休・英休＝米国・英国の休み（計画に使う銘柄が1つも約定しない日は、暗くして押せません）。</div>
+  </div>
+  <div class="card">${editor}</div>
+  <div class="card">
+    <details id="ordAll" ${ordOpen?"open":""}><summary>${mon}月の注文予定（${ordN.all ? ordN.left ? `あと${ordN.left}件` : "全部注文済み" : "なし"}）</summary>
+    ${list || `<div class="muted">まだ予定がありません。</div>`}
+    ${tsumiList?`<h3>毎月の積立（自動）</h3>${tsumiList}`:""}
+    <div class="muted small" style="margin-top:6px">「注文した」を押すと、証券の買付余力・投資資産・元本・NISA枠が自動で更新されます。積立は注文日になると自動で反映されます。</div>
+    <div class="muted small">NISA ${year}年の残り：つみたて ${man(LIMIT.tsumitate-nu.tsumitate)}／成長 ${man(LIMIT.growth-nu.growth)}</div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>判断材料 <span class="muted small">${vx?`VIX ${vx.v.toFixed(2)}（${md(vx.date)}・米国）`:"VIX データなし"}</span></h2>
+    <div class="scroll"><table>
+      <tr><th class="l">銘柄</th><th>基準価額</th><th>前日比</th><th>200日線乖離</th><th>RSI(14)</th><th>最高値から</th></tr>
+      ${indRows}
+    </table></div>
+    <div class="muted small" style="margin-top:6px">基準価額（円建て）から計算しています。為替の動きも含みます。目安は下の「判断基準の目安」にあります。</div>
+  </div>
+  <div class="card">
+    <div class="row"><button data-act="sheet" data-v="buy">＋ 計画にない買いものを入力</button></div>
+    ${buys.length ? buys.slice().sort((a,b)=>(a.trade||a.d)<(b.trade||b.d)?-1:1).map(x => `<div class="list-item"><div><span class="muted small">${md(x.trade||x.d)} 約定</span> ${esc(x.memo)}${x.qty?"":` <span class="tag">${NISA_LABEL[x.nisa]}</span>`}${x.qty?` <span class="muted small">${x.qty} BTC</span>`:""}</div><div>${yen(x.amt)} <button class="mini danger" data-act="delTx" data-id="${x.id}">削除</button></div></div>`).join("") + `<div class="muted small" style="margin-top:4px">「今月の追加投資額」の振り分けには入れていません。</div>` : ""}
+  </div>
+  ${planRulesHtml()}`;
+}
+const fmtMan = x => String(Math.round(x*10)/10);
+// 実験：カレンダーの日付のマスを押すと、その場で金額（万円）を入れられる（約定日で考える）
+let calEdit = null, calNext = false, calPending = null, focusCin = false, selT = null;
+// 別のマスを押したとき、入力中の欄が閉じても、押したマスで入力を続ける
+document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest('[data-act="selTrade"]'); calPending = c ? c.dataset.v : null; }, true);
+// 約定日 v になる注文の注文日（なければ、いつもの前の営業日）
+function orderForTrade(v){
+  let found = null;
+  [nextYm(v.slice(0,7),-1), v.slice(0,7)].forEach(m => { const p = S.plans[m]; if (!p || !p.days) return;
+    Object.keys(p.days).sort().forEach(O => { if (!found && dayItems(p, O).some(x => ds(x.can ? x.trade : nextValid(addDays(pd(O),1), JPF))===v)) found = O; }); });
+  return found || ds(orderDayFor(v));
+}
+// 約定日 T の金額（万）を銘柄に分けて、銘柄ごとに注文日（海外休日なら前倒し）へ入れる
+function fundOrderFor(f, T){ return ds(prevValid(pd(T), f)); }
+function tradeAmt(T){
+  let a = 0, done = false;
+  S.funds.filter(f => f.kind==="fund").forEach(f => { const O = fundOrderFor(f, T), p = planOf(O.slice(0,7)); const v = num((p.days[O]||{})[f.id]); if (v && dayItems(p,O).some(x => x.f.id===f.id && x.can && ds(x.trade)===T)) { a += v; if (p.done[O]) done = true; } });
+  return { a, done };
+}
+function splitTrade(T, total){
+  const funds = S.funds.filter(f => f.kind==="fund" && f.inPlan);
+  // いまこの約定日に入っている分を消す
+  S.funds.filter(f => f.kind==="fund").forEach(f => { const O = fundOrderFor(f, T), p = planOf(O.slice(0,7));
+    if (!p.done[O] && p.days[O] && p.days[O][f.id] && fundTrade(f, O).can && ds(fundTrade(f, O).trade)===T) delete p.days[O][f.id]; });
+  const ok = funds.filter(f => ds(fundTrade(f, fundOrderFor(f, T)).trade)===T);   // その日に約定できる銘柄だけ
+  const open = ok.filter(f => { const O = fundOrderFor(f, T); return !planOf(O.slice(0,7)).done[O]; }); if (!(total > 0)) return;
+  const ym = ds(orderDayFor(T)).slice(0,7), ra = ruleAllocation(funds, ym), out = fitDay(total, open, ra.alloc, placedIn(planOf(ym)), ra.units);
+  open.forEach(f => { if (!out[f.id]) return; const O = fundOrderFor(f, T), p = planOf(O.slice(0,7)); p.days[O] = p.days[O] || {}; p.days[O][f.id] = out[f.id]; });
+}
+// 金額やルールを変えたとき、まだ注文していない（締切前の）約定日の銘柄の分け方をやり直す。1日の合計は変えない
+function resplitPlans(){
+  const funds = planFunds(), dates = new Set(), now = new Date(), al = {}, put = {}, jobs = [];
+  Object.keys(S.plans).forEach(m => { const p = S.plans[m]; Object.keys(p.days||{}).forEach(O => {
+    if (!(p.done||{})[O]) dayItems(p, O).forEach(x => { if (x.can) dates.add(ds(x.trade)); }); }); });
+  [...dates].sort().forEach(T => {
+    const ym = ds(orderDayFor(T)).slice(0,7); al[ym] = al[ym] || ruleAllocation(funds, ym);
+    const open = tradeParts(T).filter(x => x.f.inPlan && x.onT && !x.done && cutAt(pd(x.O), x.f) > now), total = r1(open.reduce((a,x) => a+x.v, 0));
+    if (total && funds.some(f => num(al[ym].alloc[f.id]) > 0)) jobs.push({ ym, open, total });
+  });
+  jobs.forEach(j => j.open.forEach(x => { const c = x.p.days[x.O]; if (c) { delete c[x.f.id]; if (!Object.keys(c).length) delete x.p.days[x.O]; } }));
+  jobs.forEach(j => {
+    put[j.ym] = put[j.ym] || placedIn(planOf(j.ym));
+    const out = fitDay(j.total, j.open.map(x => x.f), al[j.ym].alloc, put[j.ym], al[j.ym].units);
+    j.open.forEach(x => { if (out[x.f.id]) { x.p.days[x.O] = x.p.days[x.O] || {}; x.p.days[x.O][x.f.id] = out[x.f.id]; } });
+  });
+  Object.keys(al).forEach(m => { if (m >= ymOf(today())) planOf(m).ruleSig = al[m].sig; });
+}
+// 通知の時間（あとから変えられる）
+function icsAlerts(){ return S.icsAlerts && S.icsAlerts.length ? S.icsAlerts : [{ d:1, t:"21:30" }, { d:0, t:"12:00" }]; }   // d:1＝前の日、0＝注文日
+// 注文予定を .ics（カレンダーのファイル）にする
+function makeIcs(){
+  const tS = ds(today()), lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//shisan//order//JA","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:注文予定"];
+  const esc2 = x => String(x).replace(/\\/g,"\\\\").replace(/[,;]/g, m => "\\"+m).replace(/\n/g,"\\n");
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  let n = 0;
+  Object.keys(S.plans).sort().forEach(m => { const p = S.plans[m]; if (!p.days) return;
+    Object.keys(p.days).sort().forEach(O => {
+      if (O < tS || p.done[O] || !dayTotal(p,O)) return;
+      const its = dayItems(p, O); if (!its.length) return;
+      const d = O.replace(/-/g,""), total = its.reduce((a,x)=>a+x.amt,0);
+      const irr = its.some(x => !x.can || x.shifted || O !== ds(orderDayFor(ds(x.trade))));
+      const al = icsAlerts().map(x => { const [h, mi] = x.t.split(":").map(Number); return { d:x.d, m:h*60 + mi }; }).sort((a,b) => b.d-a.d || a.m-b.m);
+      const same = al.filter(x => !x.d), st = same.length ? same[0].m : 12*60;   // 予定そのものは注文日に置く
+      const hhmm = mins => `${pad(Math.floor(mins/60))}${pad(mins%60)}00`;
+      lines.push("BEGIN:VEVENT", `UID:order-${d}@shisan`, `DTSTAMP:${stamp}`, `DTSTART:${d}T${hhmm(st)}`, `DTEND:${d}T${hhmm(Math.min(st+30, 23*60+59))}`,
+        `SUMMARY:${esc2(`${irr?"⚠":""}【注文】${orderSpan(O)} ${fmtMan(total)}万`)}`,
+        `DESCRIPTION:${esc2(its.map(x => `${x.f.name} ${fmtMan(x.amt)}万${accNote(O, x.f)} → ${x.can?md(ds(x.trade))+"約定":"注文できない日"}`).join("\n"))}`,
+        ...al.flatMap(x => { const diff = x.m - st - x.d*1440;
+          return ["BEGIN:VALARM","ACTION:DISPLAY",`TRIGGER:${diff<0?"-":""}PT${Math.abs(diff)}M`,`DESCRIPTION:${esc2(`${x.d?"明日":"今日"}${clock(orderCloseAt(O))}までに注文（${fmtMan(total)}万）`)}`,"END:VALARM"]; }),
+        "END:VEVENT"); n++;
+    }); });
+  lines.push("END:VCALENDAR");
+  return { text: lines.join("\r\n"), n };
+}
+// 約定日 T の分（銘柄ごと）を、約定日 T2 に移す
+function tradeParts(T){
+  return S.funds.filter(f => f.kind==="fund").map(f => {
+    const O = fundOrderFor(f, T), p = planOf(O.slice(0,7)), ft = fundTrade(f, O);
+    const onT = ft.can && ds(ft.trade)===T, v = onT ? num((p.days[O]||{})[f.id]) : 0;
+    return { f, O, p, ft, onT, v, done: !!p.done[O] };
+  });
+}
+function moveTradeFunds(T, T2){
+  if (!T2 || T2===T) return;
+  if (deadDay(pd(T2))) { alert("その日は海外の休みで約定しないので、移せません。"); return; }
+  if (!isJpBiz(pd(T2))) { alert("その日は休みの日なので移せません。"); return; }
+  tradeParts(T).filter(x => x.v && !x.done).forEach(x => {
+    const O2 = fundOrderFor(x.f, T2), dst = planOf(O2.slice(0,7));
+    if (dst.done[O2]) { alert(`${x.f.name}：移す先の注文（${md(O2)}）は注文済みなので、移せません。`); return; }
+    dst.days[O2] = dst.days[O2] || {}; moveAcc(x.O, O2, x.f, num(dst.days[O2][x.f.id]) > 0);
+    dst.days[O2][x.f.id] = Math.round((num(dst.days[O2][x.f.id]) + x.v)*10)/10;
+    delete x.p.days[x.O][x.f.id]; if (!Object.keys(x.p.days[x.O]).length) delete x.p.days[x.O];
+  });
+  selT = T2; selDay = orderForTrade(T2);
+}
+function moveDay(O, O2){
+  if (!O2 || O2===O) return;
+  if (!isJpBiz(pd(O2))) { alert("その日は休みの日なので移せません。"); return; }
+  const src = planOf(O.slice(0,7)), dst = planOf(O2.slice(0,7));
+  if (src.done[O]) return;
+  if (dst.done[O2]) { alert("移す先の日は注文済みです。"); return; }
+  dst.days[O2] = dst.days[O2] || {};
+  Object.entries(src.days[O]||{}).forEach(([fid,v]) => { const f = fundById(fid); if (f && num(v)) moveAcc(O, O2, f, num(dst.days[O2][fid]) > 0); dst.days[O2][fid] = Math.round((num(dst.days[O2][fid]) + num(v))*10)/10; });
+  delete src.days[O];
+  planYm = O2.slice(0,7); selDay = O2;
+}
+
+function planRulesHtml(){
+  const pf = planFunds(), opt = (v, l, cur) => `<option value="${v}" ${v===cur?"selected":""}>${l}</option>`;
+  const rules = S.rules.map((r,i) => `<div class="row kpi" style="margin-bottom:8px">
+    <select data-act="rset" data-i="${i}" data-k="fundId"><option value="*" ${r.fundId==="*"?"selected":""}>全銘柄</option>${pf.map(f=>`<option value="${f.id}" ${r.fundId===f.id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+    の <select data-act="rset" data-i="${i}" data-k="ind">${Object.entries(IND_LABEL).map(([k,l])=>`<option value="${k}" ${r.ind===k?"selected":""}>${l}</option>`).join("")}</select>
+    ${r.ind==="always" ? "" : `が <input class="num" data-act="rset" data-i="${i}" data-k="val" value="${esc(r.val)}" style="width:60px">
+    <select data-act="rset" data-i="${i}" data-k="op"><option value="<" ${r.op==="<"?"selected":""}>より小さい</option><option value=">" ${r.op===">"?"selected":""}>より大きい</option></select>
+    とき`}、1か月の金額を <select data-act="rset" data-i="${i}" data-k="act">${opt("add","足す",r.act)}${opt("mult","倍にする",r.act)}${opt("none","変えない",r.act)}</select>
+    ${r.act==="none" ? "" : (r.act==="mult" ? `×<input class="num" data-act="rset" data-i="${i}" data-k="mult" value="${esc(r.mult ?? 1)}" style="width:50px">` : `＋<input class="num" data-act="rset" data-i="${i}" data-k="add" value="${esc(r.add ?? 1)}" style="width:50px">万`) + `
+    その分 <select data-act="rset" data-i="${i}" data-k="from">${opt("","どれも減らさない",r.from||"")}${opt("*","ほかの銘柄を減らす",r.from)}${pf.map(f => opt(f.id, esc(f.name)+"を減らす", r.from)).join("")}</select>`}
+    1回の単位 <select data-act="rset" data-i="${i}" data-k="unit">${opt("","変えない",String(r.unit||""))}${UNITS.map(([k,l]) => opt(String(k), l, String(r.unit||""))).join("")}</select>
+    <button class="mini danger" data-act="delRule" data-i="${i}">削除</button></div>`).join("");
+  return `
+  <div class="card">
+    <h2>計画の設定と自分で決めたルール</h2>
+    <h3>毎月の積立（自動）</h3>
+    <div class="muted small" style="margin-bottom:6px">毎月この日に注文される積立です。注文日になると自動で反映します（休みの日・海外休日なら次の注文できる日）。銘柄と金額はあとから変えられます（反映済みの月はそのまま）。今月分がもう終わっているときは、来月から反映します。</div>
+    <div class="row" style="margin-bottom:6px"><label>毎月の注文日<input class="num" data-act="tsday" value="${S.tsumi.day}" style="width:55px" inputmode="numeric"></label></div>
+    ${(S.tsumi.items||[]).map(it => `<div class="row" style="margin-bottom:6px">
+      <label>銘柄<select data-act="tsset" data-id="${it.id}" data-k="fundId">${S.funds.filter(f=>f.kind==="fund").map(f=>`<option value="${f.id}" ${it.fundId===f.id?"selected":""}>${esc(f.name)}</option>`).join("")}</select></label>
+      <label>金額（円）<span class="yenwrap"><input class="num yen" data-act="tsset" data-id="${it.id}" data-k="amt" value="${yv(it.amt||"")}" style="width:100px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+      <label>支払い<select data-act="tsset" data-id="${it.id}" data-k="pay"><option value="sec" ${it.pay!=="card"?"selected":""}>証券</option><option value="card" ${it.pay==="card"?"selected":""}>カード</option><option value="point" ${it.pay==="point"?"selected":""}>ポイント</option></select></label>
+      <label>反映開始<input type="month" data-act="tsset" data-id="${it.id}" data-k="since" value="${it.since}"></label>
+      <button class="mini danger" data-act="delTsumi" data-id="${it.id}">削除</button></div>`).join("")}
+    <div class="row" style="margin-bottom:10px"><button data-act="addTsumi">積立を追加</button><span class="muted small">合計 ${yen((S.tsumi.items||[]).reduce((a,it)=>a+num(it.amt),0))}／月</span></div>
+    <h3>自分で決めたルール</h3>
+    <div class="muted small" style="margin-bottom:6px">条件に当てはまったときだけ、今月の金額を変えます。例：NASDAQ の 最高値からの下落率が -15 より小さいとき、NASDAQ を ＋1万、その分オルカンを減らす。<br>1回の単位もルールで決められます。条件なしで決めるときは「いつも」「変えない」を選んで、単位だけ入れてください。<br>ルールや金額を変えると、<b>まだ注文していない日の銘柄の分け方</b>も自動で変わります（1日の合計額はそのまま）。値動きで条件に当てはまったときは、お知らせに出ます。</div>
+    <details style="margin-bottom:8px"><summary>判断基準の目安（参考程度）</summary>
+      <div class="muted small" style="line-height:1.7">
+        一般によく言われる目安です。必ずそうなるわけではなく、どの数字を使うかは自分で決めてください。<br>
+        <b style="color:var(--ink)">RSI(14)</b>：直近14日の上がり下がりの勢い（0〜100）。<b>70以上</b>で「買われすぎ」、<b>30以下</b>で「売られすぎ」と言われる。50前後は中立。強い上昇が続くと70以上に長く張りつくこともある。<br>
+        <b style="color:var(--ink)">200日線からの乖離率</b>：今の値が、過去200日の平均からどれだけ離れているか。<b>プラスが大きい</b>ほど平均より高い（過熱気味と見られやすい）。<b>マイナス</b>は平均より下（長い流れが弱っているサインと見られやすい）。どのくらいを「大きい」とするかは銘柄によって違い、半導体などの値動きが大きい銘柄ほど幅が広い。<br>
+        <b style="color:var(--ink)">最高値からの下落率</b>：過去の最高値から何%下がっているか。<b>-10%前後</b>で「調整」、<b>-20%以上</b>で「弱気相場」と呼ばれることが多い。<br>
+        <b style="color:var(--ink)">VIX</b>：米国株の「先行きの不安」の大きさ。<b>20未満</b>は落ち着いている、<b>20〜30</b>はやや不安、<b>30以上</b>は不安が大きい（急落のときに上がる）と言われる。米国の前営業日の値。<br>
+        ※ このページの値は円建ての基準価額から計算しているので、為替の動きも入っています。
+      </div>
+    </details>
+    ${rules}
+    <button data-act="addRule">ルールを追加</button>
+  </div>
+`;
+}
+// 今月の金額を変える。まだ何も入れていない先の月にも同じ金額を使う
+function setAmts(o){
+  Object.assign(amtsOf(planYm), o); S.amts = { ...(S.amts||{}), ...o };
+  Object.keys(S.plans).forEach(m => { const p = S.plans[m]; if (m > planYm && !Object.keys(p.days||{}).length) p.amts = { ...amtsOf(planYm) }; });
+  resplitPlans();
+}
+function amtsOf(ym){ const p = planOf(ym); return p.amts || (p.amts = { ...(S.amts||{}) }); }
+// 注文済みの額（万）。銘柄の金額はこれより下げられない
+function floorsOf(ym){ const o = {}; Object.entries(orderedIn(ym)).forEach(([id,x]) => { if (x.plan) o[id] = x.plan; }); return o; }
+// 注文済みより少ない銘柄を注文済みの額まで上げ、その分はまだ余っている銘柄から引く（合計は変えない）。注文済みだけで合計を超えるときは、注文済みの合計になる
+function fitFloor(base, fl, funds){
+  const a = {}; let over = 0;
+  funds.forEach(f => { const b = Math.max(0, num(base[f.id])); a[f.id] = Math.max(b, fl[f.id]||0); over = r1(over + a[f.id] - b); });
+  while (over > 0.001){
+    const slack = f => r1(a[f.id] - (fl[f.id]||0)), f = funds.reduce((p,q) => slack(q) > slack(p) ? q : p), x = Math.min(over, slack(f)); if (!(x > 0)) break;
+    a[f.id] = r1(a[f.id] - x); over = r1(over - x);
+  }
+  return a;
+}
+// 今月の金額（万）に、当てはまったルールを上から順にかける
+function ruleAllocation(funds, ym){
+  const a = {}, notes = [], sig = [], units = {}, vx = vixNow(), base = amtsOf(ym), fl = floorsOf(ym), can = f => Math.max(0, r1(a[f.id] - (fl[f.id]||0)));   // can：減らせる額
+  funds.forEach(f => a[f.id] = Math.max(0, num(base[f.id])));
+  S.rules.forEach(x => {
+    const hit = funds.filter(f => x.fundId===f.id || x.fundId==="*").map(f => {
+      const r = indicators(f) || {}, v = x.ind==="always" ? 0 : x.ind==="vix" ? (vx?vx.v:null) : x.ind==="rsi" ? r.rsi : x.ind==="dev" ? (r.dev==null?null:r.dev*100) : x.ind==="dd" ? (r.dd==null?null:r.dd*100) : null;
+      return { f, v };
+    }).filter(h => h.v!=null && (x.ind==="always" ? true : x.op==="<" ? h.v < num(x.val) : h.v > num(x.val)));
+    if (!hit.length) return;
+    if (num(x.unit)) hit.forEach(h => units[h.f.id] = num(x.unit));
+    const was = { ...a }, up = hit.map(h => x.act==="none" ? 0 : r1(x.act==="add" ? Math.max(num(x.add), -can(h.f)) : a[h.f.id]*((x.mult===""||x.mult==null?1:num(x.mult))-1)));
+    const d = r1(up.reduce((p,q)=>p+q,0));
+    const others = !x.from ? [] : funds.filter(f => !hit.some(h => h.f.id===f.id) && (x.from==="*" || f.id===x.from));
+    const big = () => others.reduce((p,q) => a[q.id] > a[p.id] ? q : p), bigCan = () => others.reduce((p,q) => can(q) > can(p) ? q : p);
+    let k = 1;
+    if (x.from && d > 0){   // 増やす分は、減らせる額まで。多い銘柄から1回の単位ずつ減らす
+      const take = Math.min(d, r1(others.reduce((p,f)=>p+can(f),0))); k = take/d; let m = take;
+      while (m > 0.001){ const o = bigCan(), y = r1(Math.min(unitOf(), m, can(o))); a[o.id] = r1(a[o.id]-y); m = r1(m-y); }
+    } else if (x.from && d < 0 && others.length){ const o = big(); a[o.id] = r1(a[o.id]-d); }
+    hit.forEach((h,i) => a[h.f.id] = r1(a[h.f.id] + up[i]*k));
+    const ch = funds.filter(f => a[f.id]!==was[f.id]).map(f => `${esc(f.name)} ${a[f.id]>was[f.id]?"＋":"−"}${fmtMan(Math.abs(a[f.id]-was[f.id]))}万`);
+    const un = num(x.unit) ? `1回の単位 ${(UNITS.find(q => q[0]===num(x.unit))||[0,""])[1]}` : "", what = [ch.join("、"), un].filter(Boolean).join("、");
+    if (x.ind!=="always") notes.push(`${hit.map(h => `${x.ind==="vix"?"":esc(h.f.name)+"の"}${IND_LABEL[x.ind]} ${h.v.toFixed(1)}`).filter((t,i,l) => l.indexOf(t)===i).join("、")} → ${what ? `<b>${what}</b>` : "変わりません（増やす額か、減らせる額がありません）"}`);
+    sig.push([x.fundId, x.ind, x.op, x.val, x.act, x.act==="add"?x.add:x.mult, x.from||"", ...(num(x.unit) ? [num(x.unit)] : []), hit.map(h => h.f.id)]);
+  });
+  return { alloc:fitFloor(a, fl, funds), units, notes, sig:sig.length ? JSON.stringify(sig) : "" };
+}
+
+/* ----- 支出・入金の記録（ホーム） ----- */
+let histOpen = false;   // 履歴を開いているか（消したあとなど、描き直しても開いたままにする）
+document.addEventListener("toggle", e => { if (e.target.id==="histAll") histOpen = e.target.open; else if (e.target.id==="ordAll") ordOpen = e.target.open; }, true);
+function recordsHtml(){
+  const ym = ymOf(today()), sum = (m, f) => S.tx.filter(x => x.d.startsWith(m) && f(x)).reduce((a,x)=>a+x.amt,0), isExp = x => x.t==="expense";
+  const lab = { salary:"入金", income:"入金", transfer:"証券へ移した", withdraw:"銀行→机", buy:"買った" };
+  const rows = S.tx.map((x,i) => ({ x, i })).filter(({x}) => x.t!=="buy" || x.manual).sort((a,b) => a.x.d!==b.x.d ? (a.x.d<b.x.d?1:-1) : b.i-a.i).slice(0,200).map(({x}) => {
+    const plus = x.t==="salary" || x.t==="income";
+    return `<div class="list-item"><div><span class="muted small">${md(x.d)}</span> ${isExp(x) ? esc(x.memo||"支出") : `${lab[x.t]} ${esc(x.memo||"")}`}${x.acc==="cash"?'<span class="tag">机</span>':""}${isWaiting(x)?`<span class="tag" style="color:var(--warn)">${md(payDay(x)).replace(/\(.\)/,"")} 引き落とし</span>`:""}</div>
+      <div style="white-space:nowrap"><span class="${plus?"up":""}">${isExp(x)?"−":plus?"＋":""}${yen(x.amt)}</span> <button class="mini danger" data-act="delTx" data-id="${x.id}">削除</button></div></div>`; });
+  const up = upcomingRecurring(), mRows = [0,1,2,3,4,5].map(i => nextYm(ym,-i)).map(m => {
+    const sal = sum(m, x => x.t==="salary" || (x.t==="income" && x.acc!=="cash")), exp = sum(m, isExp), inv = sum(m, x => x.t==="buy"), left = sal - exp;
+    return `<tr><td class="l">${+m.slice(5)}月</td><td>${sal?man(sal):"-"}</td><td>${exp?man(exp):"-"}</td><td class="${sign(left)}">${sal?man(left):"-"}</td><td>${sal?pct(left/sal).replace("+",""):"-"}</td><td>${inv?man(inv):"-"}</td></tr>`; }).join("");
+  const btn = (m, l) => `<button data-act="sheet" data-v="bank" data-m="${m}">${l}</button>`;
+  return `<div class="card">
+    <h2 id="histTop">支出と入金</h2>
+    <div class="grid2"><div class="kpi"><div class="k">今月の支出</div><div class="v">${yen(sum(ym, isExp))}</div></div>
+      <div class="kpi"><div class="k">引き落とし前（カード）</div><div class="v">${yen(waitingSum())}</div></div></div>
+    <div class="muted small" style="margin:6px 0">実質残額 ${yen(S.bank)} ＋ 引き落とし前 ${yen(waitingSum())} ＝ 銀行アプリの額面は <b>${yen(bankFace())}</b> のはず</div>
+    <div class="row" style="margin-bottom:8px">${btn("expense","＋ 支出")}${btn("income","＋ 入金")}${btn("check","残高を確かめる")}</div>
+    <details id="histAll" ${histOpen?"open":""}><summary>履歴（${rows.length}件）</summary>${rows.join("") || '<div class="muted">まだ記録がありません。</div>'}</details>
+    ${up.length ? `<details><summary>今月これから出る定期支出（${yen(up.reduce((a,x)=>a+num(x.r.amt),0))}）</summary>${up.map(x => `<div class="list-item"><div><span class="muted small">${+ym.slice(5)}/${x.day}</span> ${esc(x.r.name)}</div><div>${yen(num(x.r.amt))}</div></div>`).join("")}</details>` : ""}
+    <details><summary>入金のうち、貯金・投資に回せた額</summary><div class="scroll"><table><tr><th class="l">月</th><th>入金</th><th>支出</th><th>回せた額</th><th>割合</th><th>投資した額</th></tr>${mRows}</table></div></details>
+  </div>`;
+}
+
+/* ----- NISA ----- */
+let nisaDraft = null;   // 保存する前の計画 { plan, start }
+// 計画の合計を1,800万にそろえる。i 年目（いま入れた年）と過ぎた年はそのままにして、最後の年から順に増減する
+function np(){ return nisaDraft || { plan:S.nisaPlan, start:S.nisaStart }; }
+// 変え始めたら下書きを作る。保存したときと同じ内容に戻ったら、下書きは消す
+function editNisa(fn){
+  if (!nisaDraft) nisaDraft = { plan:S.nisaPlan.slice(), start:S.nisaStart };
+  fn(nisaDraft); if (JSON.stringify(nisaDraft)===JSON.stringify({ plan:S.nisaPlan, start:S.nisaStart })) nisaDraft = null;
+}
+window.addEventListener("beforeunload", e => { if (nisaDraft) e.preventDefault(); });   // 保存しないで閉じるときに確かめる
+function fitNisa(i){
+  const p = np().plan, y = today().getFullYear(); let d = r1(1800 - p.reduce((a,x)=>a+num(x),0));
+  for (let k=p.length-1; k>=0 && d; k--){
+    if (k===i || num(np().start)+k < y) continue;
+    const v = Math.min(360, Math.max(0, r1(num(p[k]) + d))); d = r1(d - (v - num(p[k]))); p[k] = v;
+  }
+  if (d < 0 && i >= 0) p[i] = Math.max(0, r1(num(p[i]) + d));   // ほかの年から引ききれない分は、入れた年を減らす
+  while (d > 0 && i >= 0){ const v = Math.min(360, d); p.push(v); d = r1(d - v); }   // 入りきらない分は、次の年を足す
+}
+function nisaHtml(){
+  const y = today().getFullYear(), u = nisaUsed(y), life = nisaLife();
+  const bar = (v, max) => `<div class="bar ${v>max?"over":""}"><i style="width:${Math.min(100, v/max*100)}%"></i></div>`;
+  let cum = 0;
+  const nb = (x, off) => `<button class="mini plus" data-act="plus" data-step="${x}" tabindex="-1" ${off?"disabled":""}>${x>0?"＋":"−"}${Math.abs(x)}</button>`;
+  const planRows = np().plan.map((amt,i) => {
+    cum = r1(cum + num(amt)); const yr = num(np().start) + i;
+    const used = nisaUsed(yr), act = used.tsumitate + used.growth;
+    const cur = yr===y;
+    return `<tr ${cur?'style="background:#1d2633"':""}><td class="l">${yr}<div class="muted small">${i+1}年目</div></td><td><span class="yenwrap nstep">${[-10,-1].map(x => nb(x, num(amt)<=0)).join("")}<input class="num" data-act="nisaYear" data-i="${i}" value="${amt||""}" style="width:50px;padding:5px 6px" inputmode="decimal" aria-label="${yr}年の計画（万）">${[10,1].map(x => nb(x, num(amt)>=360)).join("")}</span></td><td class="${cum>1800?"down":""}">${cum}万</td><td>${act?man(act):"-"}</td></tr>`;
+  }).join("");
+  return `
+  ${portfolioHtml()}
+  <div class="card">
+    <h2>${y}年の枠</h2>
+    <div class="muted small">つみたて ${man(u.tsumitate)} ／ ${man(LIMIT.tsumitate,0)}（残り ${man(LIMIT.tsumitate-u.tsumitate)}）</div>${bar(u.tsumitate, LIMIT.tsumitate)}
+    <div class="muted small" style="margin-top:8px">成長 ${man(u.growth)} ／ ${man(LIMIT.growth,0)}（残り ${man(LIMIT.growth-u.growth)}）</div>${bar(u.growth, LIMIT.growth)}
+    <div class="muted small" style="margin-top:8px">生涯 ${man(life)} ／ 1,800万（残り ${man(LIMIT.life-life)}）</div>${bar(life, LIMIT.life)}
+    <div class="muted small" style="margin-top:8px">年の枠は「受渡日」の年で数えます。生涯枠は買った金額（元本）の合計で、売ると翌年に枠が戻ります（売却はこのページでは扱っていないので、売ったら「設定」の生涯枠を直してください）。</div>
+  </div>
+  <div class="card">
+    <h2>NISA満額までの計画</h2>
+    <div class="scroll"><table><tr><th class="l">年</th><th>計画（万）</th><th>累計</th><th>実際</th></tr>${planRows}</table></div>
+    <div class="row" style="margin-top:8px"><div class="muted small" style="width:100%">1年の上限は360万です。金額を変えると、合計が1,800万になるように、最後の年から順に増減します（過ぎた年は変えません）。<br>「実際」は、その年に買った額です（注文の記録と、設定に入れた前の枠から計算）。</div><button class="mini" data-act="nisaAdd">年を足す</button><button class="mini" data-act="nisaDel" ${np().plan.length?"":"disabled"}>最後の年を消す</button>
+      <label>1年目の年<input class="num" data-act="nisaStart" value="${np().start}" style="width:80px" inputmode="numeric"></label>
+      <div style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px"><div><span class="muted small">合計 <b class="${cum>1800?"down":""}">${cum}万</b> ／ 1,800万${cum>1800?"（生涯枠を超えています）":""}</span>${nisaDraft?'<div class="small" style="color:var(--warn)">まだ保存していません</div>':""}</div>
+        <div style="display:flex;gap:8px;white-space:nowrap"><button data-act="nisaUndo" ${nisaDraft?"":"disabled"}>元に戻す</button><button class="primary" data-act="nisaSave" ${nisaDraft?"":"disabled"}>保存</button></div></div></div>
+  </div>`;
+}
+
+/* ----- 設定 ----- */
+const openFunds = new Set();
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches || !d.matches("details.fcard")) return;
+  if (d.open) openFunds.add(d.dataset.fid); else openFunds.delete(d.dataset.fid);
+}, true);
+function setHtml(){
+  const fRows = S.funds.map((f, i) => {
+    const nav = navOf(f), auto = !!fundPrice(f);
+    return `<details class="fcard" style="background:${tint(fundColor(f),.16)};border-color:${tint(fundColor(f),.42)}" data-fid="${f.id}" ${openFunds.has(f.id)?"open":""}>
+      <summary><span class="fname"><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)} <span class="tag">${GROUP_LABEL[f.group]}</span></span>
+        <span class="fval">${man(valueOf(f))}</span>
+        <span class="handle" data-handle="${f.id}" title="ドラッグして並べ替え">≡</span></summary>
+      <div class="muted small" style="margin-top:6px">${f.kind==="btc" ? (btcPrice()?`1BTC ${man(btcPrice(),0)}円`:"") : auto ? `基準価額 ${nav.toLocaleString()}円（自動）` : "自動更新なし"}</div>
+      <div class="row" style="margin-top:6px">
+        <label>名前<input data-act="fset" data-id="${f.id}" data-k="name" value="${esc(f.name)}" style="width:110px"></label>
+        ${f.kind==="btc" ? `<label>数量（BTC）<input class="num" data-act="fset" data-id="${f.id}" data-k="qty" value="${f.qty||""}" style="width:110px" inputmode="decimal"></label>` :
+          `<label>評価額（円）<span class="yenwrap"><input class="num yen" data-act="fval" data-id="${f.id}" value="${yv(f.units&&nav?Math.round(valueOf(f)):"")}" style="width:110px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+           <label>口数<input class="num" data-act="fset" data-id="${f.id}" data-k="units" value="${f.units?Math.round(f.units):""}" style="width:100px" inputmode="numeric"></label>`}
+        <div class="calc">元本を求める：
+          <label>評価損益（円）<input class="num" data-act="fgain" data-id="${f.id}" placeholder="例：-12,000" style="width:110px" inputmode="numeric"></label>
+          ${f.kind==="fund"?`<label>取得単価（円/1万口）<input class="num" data-act="fprice" data-id="${f.id}" style="width:100px" inputmode="numeric"></label>`:`<label>平均取得単価（円/BTC）<input class="num" data-act="fprice" data-id="${f.id}" style="width:120px" inputmode="numeric"></label>`}
+          <span class="muted small">SBI証券の保有一覧の値を入れると、元本を計算して入れます</span></div>
+        <label>元本（円）<span class="yenwrap"><input class="num yen" data-act="fset" data-id="${f.id}" data-k="cost" value="${yv(f.cost?Math.round(f.cost):"")}" style="width:110px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+        ${colorPick("色", "fcolor", f.id, fundColor(f), hexOk(f.color) || f.colorOf)}
+        <label>ほかの銘柄と同じ色<select data-act="fcolorOf" data-id="${f.id}"><option value="">選ばない</option>${S.funds.filter(x => x!==f && !colorFollows(x, f)).map(x => `<option value="${x.id}" ${f.colorOf===x.id?"selected":""}>${esc(x.name)}と同じ</option>`).join("")}</select></label>
+        <label>分類<select data-act="fset" data-id="${f.id}" data-k="group">${Object.entries(GROUP_LABEL).map(([k,l])=>`<option value="${k}" ${f.group===k?"selected":""}>${l}</option>`).join("")}</select></label>
+        ${f.kind==="fund" ? `
+        <label>NISA<select data-act="fset" data-id="${f.id}" data-k="nisa">${Object.entries(NISA_LABEL).map(([k,l])=>`<option value="${k}" ${f.nisa===k?"selected":""}>${l}</option>`).join("")}</select></label>
+        <label>受渡日（何営業日目）<input class="num" data-act="fset" data-id="${f.id}" data-k="days" value="${f.days}" style="width:60px" inputmode="numeric"></label>
+        <label>注文の締切時間<input type="time" data-act="fset" data-id="${f.id}" data-k="cut" value="${f.cut||"15:00"}" style="width:110px"></label>
+        <label>海外の休日（注文・約定・受渡）<select data-act="fset" data-id="${f.id}" data-k="hol">${Object.entries(HOL_LABEL).map(([k,l])=>`<option value="${k}" ${f.hol===k?"selected":""}>${l}</option>`).join("")}</select></label>
+        <label>協会コード<input data-act="fset" data-id="${f.id}" data-k="code" value="${esc(f.code)}" style="width:100px"></label>
+        ${auto?"":`<label>基準価額（手入力）<input class="num" data-act="fset" data-id="${f.id}" data-k="manualNav" value="${f.manualNav||""}" style="width:90px" inputmode="numeric"></label>`}
+        <label>計画に使う<select data-act="fset" data-id="${f.id}" data-k="inPlan"><option value="1" ${f.inPlan?"selected":""}>使う</option><option value="0" ${!f.inPlan?"selected":""}>使わない</option></select></label>` : ""}
+        ${f.kind==="fund" ? `<button class="mini danger" data-act="delFund" data-id="${f.id}">削除</button>` : ""}
+      </div></details>`;
+  }).join("");
+  const y = today().getFullYear(), nb = S.nisaBase.years[y] || {};
+  return `
+  <div class="card">
+    <h2>口座と机の金額</h2>
+    <div class="row">
+      <label>銀行の名前（入力欄の見出し用）<input data-act="bankName" value="${esc(S.bankName||"")}" placeholder="例：〇〇銀行" style="width:120px"></label>
+      <label>銀行の実質残額（円）<span class="yenwrap"><input class="num yen" data-act="sset" data-k="bank" value="${yv(S.bank||"")}" style="width:120px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+      <label>証券の買付余力（円）<span class="yenwrap"><input class="num yen" data-act="sset" data-k="sec" value="${yv(S.sec||"")}" style="width:120px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+      <label>机（円）<span class="yenwrap"><input class="num yen" data-act="sset" data-k="cash" value="${yv(S.cash||"")}" style="width:110px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+      <label>生活防衛費（円）<span class="yenwrap"><input class="num yen" data-act="sset" data-k="defense" value="${yv(S.defense||"")}" style="width:110px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+    </div>
+    <div class="muted small" style="margin-top:4px">実質残額は、銀行アプリの額面から、まだ引き落とされていないカードの支出を引いた額です。</div>
+    <div class="row" style="margin-top:10px"><label>カードの締め日<select data-act="cardSet" data-k="close">${[31,5,10,15,20,25].map(d => `<option value="${d}" ${num((S.card||{}).close)===d?"selected":""}>${d===31?"月末":d+"日"}</option>`).join("")}</select></label>
+      <label>引き落とし日（次の月）<input class="num" data-act="cardSet" data-k="pay" value="${num((S.card||{}).pay)||27}" style="width:60px" inputmode="numeric"></label>
+      <span class="muted small">この日を過ぎると、カードの支出は自動で「引き落とし済み」になります</span></div>
+    <div class="muted small" style="margin:12px 0 4px">円グラフの色</div>
+    <div class="row">${[["bank","銀行"],["sec","証券"],["cash","机"],["invest","投資資産"]].map(([k,l]) => colorPick(l, "acolor", k, assetColor(k), hexOk((S.colors||{})[k]))).join("")}</div>
+  </div>
+  <div class="card">
+    <h2>定期支出</h2>
+    <div class="muted small" style="margin-bottom:8px">毎月決まって出るもの（家賃・サブスクなど）。毎月その日になると、自動で支出に入ります。</div>
+    ${(S.recurring||[]).map(r => `<div class="row" style="margin-bottom:6px">
+      <label>名前<input data-act="recset" data-id="${r.id}" data-k="name" value="${esc(r.name)}" style="width:130px"></label>
+      <label>金額（円）<span class="yenwrap"><input class="num yen" data-act="recset" data-id="${r.id}" data-k="amt" value="${yv(r.amt||"")}" style="width:100px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+      <label>毎月の日<input class="num" data-act="recset" data-id="${r.id}" data-k="day" value="${r.day||""}" style="width:55px" inputmode="numeric"></label>
+      <label>払い方<select data-act="recset" data-id="${r.id}" data-k="card"><option value="0">銀行から</option><option value="1" ${num(r.card)?"selected":""}>カード</option></select></label>
+      <button class="mini danger" data-act="delRec" data-id="${r.id}">削除</button></div>`).join("")}
+    <div class="row"><button data-act="addRec">定期支出を追加</button><span class="muted small">合計 ${yen((S.recurring||[]).reduce((a,r)=>a+num(r.amt),0))}／月</span></div>
+  </div>
+  <div class="card">
+    <h2>銘柄</h2>
+    <div class="muted small" style="margin-bottom:8px">評価額を入れると、今の基準価額から口数を計算します。SBI証券の保有口数がわかれば、口数を入れるほうが正確です。</div>
+    <div class="row" style="margin-bottom:6px"><button class="mini" data-act="fopenAll">全部ひらく</button><button class="mini" data-act="fcloseAll">全部とじる</button><span class="muted small">右の ≡ をドラッグして並べ替え（ホームや計画の並びにも使います）</span></div>
+    <div class="row" style="margin-bottom:8px"><label>注文の締切時間をまとめて変える<span class="yenwrap"><input type="time" id="cutAll" value="${(S.funds.find(f => f.kind==="fund")||{}).cut||"15:00"}" style="width:110px"><button class="mini" data-act="cutAll">全部の銘柄に入れる</button></span></label><span class="muted small">締切はSBI証券の銘柄の画面で確かめてください。銘柄ごとに違うときは、下の各銘柄で変えられます</span></div>
+    ${fRows}
+    <div class="row" style="margin-top:8px"><input id="newFund" placeholder="銘柄名" style="width:140px"><input id="newCode" placeholder="協会コード（任意）" style="width:150px"><button data-act="addFund">銘柄を追加</button></div>
+    <div class="muted small" style="margin-top:4px">新しい銘柄を自動更新するには、GitHubの funds.json にも足す必要があります（足し方は別のメモにあります）。それまでは基準価額を手で入れてください。</div>
+  </div>
+  <div class="card">
+    <h2>NISA：このページを使う前に使った枠</h2>
+    <div class="row">
+      <label>生涯枠で使った額（万）<span class="yenwrap"><input class="num" data-act="nbase" data-k="life" value="${S.nisaBase.life||""}" style="width:90px" inputmode="decimal"><button class="mini plus" data-act="plus" data-step="1" tabindex="-1">＋1</button></span></label>
+      <label>${y}年 つみたて（万）<span class="yenwrap"><input class="num" data-act="nbase" data-y="${y}" data-k="tsumitate" value="${nb.tsumitate||""}" style="width:80px" inputmode="decimal"><button class="mini plus" data-act="plus" data-step="1" tabindex="-1">＋1</button></span></label>
+      <label>${y}年 成長（万）<span class="yenwrap"><input class="num" data-act="nbase" data-y="${y}" data-k="growth" value="${nb.growth||""}" style="width:80px" inputmode="decimal"><button class="mini plus" data-act="plus" data-step="1" tabindex="-1">＋1</button></span></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>別の端末に引き継ぐ</h2>
+    <div class="muted small">入力内容はこの端末に自動保存されます。別の端末に移すときは、①「引継コードをコピー」→ LINEやメールで自分に送る → 移したい端末でコードをコピーして ②「貼付＆読込」。</div>
+    <div class="row" style="margin:8px 0"><button class="primary" data-act="codeCopy">① 引継コードをコピー</button></div>
+    <div class="row" style="margin:8px 0"><button class="primary" data-act="codePasteLoad">② 貼付＆読込</button><button data-act="codePaste">貼付</button><button data-act="codeLoad">読込</button></div>
+    <textarea id="codeBox" rows="3" placeholder="引継コード（「貼付」で入ります。長押しで「ペースト」でもOK）"></textarea>
+    <div class="small" id="codeMsg" role="status" style="margin-top:6px"></div>
+    <div class="muted small" style="margin-top:6px">コードには、このページの金額が全部入っています。自分以外に送らないでください。</div>
+  </div>
+  <div class="card">
+    <h2>注意</h2>
+    <ul class="muted small" style="margin:0;padding-left:18px">
+      <li>金額は、この端末のブラウザの中だけに保存されます。どこにも送りません。</li>
+      <li>外から取ってくるのは公開の価格（基準価額・VIX・BTC・円相場）だけです。</li>
+      <li>ブラウザのデータを消すと、ここの金額も消えます。ときどき引継コードをコピーして、安全な場所に残してください。</li>
+      <li>このページは記録と計算のためのものです。投資の判断はご自身で行ってください。</li>
+    </ul>
+    <div class="row" style="margin-top:8px"><button class="danger" data-act="reset">全部消す</button></div>
+  </div>`;
+}
+
+/* ========== 操作 ========== */
+function fundById(id){ return S.funds.find(f => f.id===id); }
+function addTx(t){ t.id = uid(); S.tx.push(t); }
+function doneDay(T){
+  const pl = planOf(ymOf(pd(T)));
+  pl.done[T] = buyCells(T, pl.days[T] || {}, num((pl.points||{})[T]), f => accOf(T, f));
+}
+// 注文日 T の買いとして記録する。cells＝{銘柄:万}、pt0＝ポイントで払う額
+function buyCells(T, cells, pt0, acc){
+  const ids = [], total = Object.values(cells).reduce((a,v)=>a+num(v)*10000,0);
+  const pts = Math.min(pt0, total);   // ポイントで払った分は買付余力から引かない
+  for (const [fid, v] of Object.entries(cells)){
+    const amt = num(v)*10000; if (!amt) continue;
+    const f = fundById(fid); if (!f) continue;
+    const nav = navOf(f), units = nav ? amt/nav*10000 : 0;
+    const apply = nextValid(pd(T), f), settle = ds(settleDate(apply, f.days, f));
+    const pt = total ? Math.round(pts * amt / total) : 0;
+    f.units += units; f.cost += amt; S.sec -= amt - pt;
+    const t = { d:T < ds(today()) ? T : ds(today()), t:"buy", amt, pt, fundId:fid, units, nisa:acc(f), settle, trade:ds(nextValid(addDays(apply,1), f)), order:T, memo:f.name };
+    addTx(t); ids.push(t.id);
+  }
+  return ids;
+}
+function undoTx(id){
+  const t = S.tx.find(x => x.id===id); if (!t) return;
+  const f = fundById(t.fundId); if (f){ f.units -= t.units; f.cost -= t.amt; }
+  S.sec += t.amt - (t.pt||0); S.tx = S.tx.filter(x => x.id!==id);
+}
+function undoDay(T){
+  const pl = planOf(ymOf(pd(T))); if (!pl.done[T]) return;
+  (pl.done[T]||[]).forEach(undoTx);
+  delete pl.done[T];
+}
+
+/* ----- まだ押せない注文の約定日を変えて、すぐ注文する ----- */
+let lastEarly = null;   // 直前に変えた内容（元に戻す用） { O, T, moves:[{fid,amt,O2,had,acc}], pts, ptO, ids }
+const r1 = x => Math.round(x*10)/10;
+// 注文 O を約定日 T に変えるときの内容。ok：T に変えられる　now：いま注文すると T に約定する
+function earlyInfo(O, T){
+  const n = new Date(), rows = dayItems(planOf(O.slice(0,7)), O).map(x => {
+    const O2 = fundOrderFor(x.f, T), y = d => settleDate(pd(d), x.f.days, x.f).getFullYear();
+    return { f:x.f, amt:x.amt, O2, valid: validDay(pd(T), x.f) && cutAt(pd(O2), x.f) > n, now: ds(applyDateNow(x.f))===O2, year: y(O2), yearNow: y(ds(nextValid(pd(O), x.f))) };
+  });
+  const o2s = [...new Set(rows.map(x => x.O2))].sort(), isDone = o => !!planOf(o.slice(0,7)).done[o];
+  const rest = o2s.filter(o => o!==O && !isDone(o)).flatMap(o => dayItems(planOf(o.slice(0,7)), o).map(x => ({ ...x, o })));   // その日にもともとある、まだの注文
+  const ok = rows.length > 0 && rows.every(x => x.valid) && !rows.every(x => x.O2===O);
+  return { rows, o2s, rest, ok, now: ok && rows.every(x => x.now) && rest.every(x => orderOpenAt(x.o) <= n), anyDone: o2s.some(isDone) };
+}
+function openEarly(O){
+  let T = null; for (let d = today(), i = 0; i < 15 && !T; i++, d = addDays(d,1)) if (earlyInfo(O, ds(d)).now) T = ds(d);   // いま注文したときの約定日を、初めから選んでおく
+  const its = dayItems(planOf(O.slice(0,7)), O); if (!its.length) return;
+  sheet = { k:"early", O, T, ym:(T || ds(its[0].trade)).slice(0,7) }; renderSheet();
+}
+function renderEarly(msg){
+  const { O, T, ym } = sheet, its = dayItems(planOf(O.slice(0,7)), O), cur = new Set(its.map(x => ds(x.trade)));
+  if (!its.length) return closeSheet();
+  const [y,m] = ym.split("-").map(Number), n = new Date(y, m, 0).getDate();
+  let cells = [...WD].map(w => `<div class="eh">${w}</div>`).join("") + "<div></div>".repeat(new Date(y, m-1, 1).getDay());
+  for (let i=1; i<=n; i++){
+    const D = `${ym}-${pad(i)}`, e = earlyInfo(O, D), a = tradeAmt(D).a;
+    cells += `<button data-act="earlyPick" data-v="${D}" ${e.ok?"":"disabled"} aria-pressed="${D===T}" class="${D===T?"pick":""} ${e.now?"now":""} ${cur.has(D)?"cur":""}">${i}<small>${e.now?"今すぐ":cur.has(D)?"今の予定":a?fmtMan(a)+"万":""}</small></button>`;
+  }
+  let pick = `<div class="muted small">変えたい約定日を押してください。</div>`;
+  if (!T) pick += `<div class="small" style="color:var(--warn);margin-top:4px">海外の休みなどで、今すぐ全部をまとめて注文できる日がありません。</div>`;
+  if (T){
+    const e = earlyInfo(O, T), diffY = e.rows.filter(x => x.year!==x.yearNow && accOf(O, x.f)!=="none");
+    const wait = e.o2s.map(o => Math.max(...e.rest.filter(x => x.o===o).map(() => orderOpenAt(o).getTime()), ...e.rows.filter(x => x.O2===o).map(x => cutAt(prevValid(pd(o), x.f), x.f).getTime())));
+    pick = `<b>${md(T)} 約定に変える</b>${e.rows.map(x => `<div class="small">${esc(x.f.name)} ${fmtMan(x.amt)}万 <span class="muted">→ 注文 ${orderSpan(x.O2, x.f)}</span></div>`).join("")}
+      ${diffY.length ? `<div class="small" style="color:var(--warn)">⚠ ${diffY.map(x => `${esc(x.f.name)}は${x.year}年`).join("、")}のNISA枠に変わります。</div>` : ""}
+      ${e.rest.length ? `<div class="small" style="color:var(--warn)">⚠ この日には、もともとの注文（${e.rest.map(x => `${md(x.o)} ${esc(x.f.name)} ${fmtMan(x.amt)}万`).join("、")}）もあります。「注文した」を押すと、これも一緒に注文済みになります。</div>` : ""}
+      <div class="row" style="margin-top:10px">${e.now ? `<button class="primary" data-act="earlyGo" data-v="1">この日に変えて、注文した</button>${e.anyDone ? "" : `<button data-act="earlyGo">日付だけ変える</button>`}`
+        : `<button class="primary" data-act="earlyGo" ${!e.ok||e.anyDone?"disabled":""}>日付だけ変える</button><span class="small" style="color:var(--warn)">${e.anyDone ? "注文済みの日なので、日付だけは変えられません" : `🔒 「注文した」は ${openLabel(new Date(Math.max(...wait)))}`}</span>`}</div>
+      ${e.now ? `<div class="muted small" style="margin-top:6px">証券会社で注文してから「注文した」を押してください。</div>` : ""}`;
+  }
+  $("#sheet").innerHTML = `<div class="sheetbox" role="dialog" aria-modal="true" aria-label="約定日を変えて注文">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">約定日を変えて注文</h2><button class="mini" data-act="sheetClose">閉じる</button></div>
+    <div class="small" style="margin:4px 0 10px"><b>今の予定：${orderSpan(O)} に注文</b><br>${its.map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(O, x.f)}（${x.can ? md(ds(x.trade))+"約定" : "注文できない日"}）`).join("、")}</div>
+    <div class="row" style="justify-content:space-between"><button class="mini" data-act="earlyYm" data-v="-1" ${ym<=ymOf(today())?"disabled":""}>◀</button><b>${y}年${m}月（約定日）</b><button class="mini" data-act="earlyYm" data-v="1">▶</button></div>
+    <div class="ecal">${cells}</div>
+    ${pick}<div class="small down" role="alert" style="margin-top:8px">${msg||""}</div></div>`;
+}
+function earlyGo(order){
+  const { O, T } = sheet, e = T && earlyInfo(O, T), src = planOf(O.slice(0,7));
+  if (!e || !e.ok || src.done[O] || (order ? !e.now : e.anyDone)) return renderEarly("時刻が変わって、この日は選べなくなりました。もう一度選んでください。");
+  const log = { O, T, moves:[], pts:0, ptO:null, ids:null }, wasDone = {}, pts = num((src.points||{})[O]);
+  e.o2s.forEach(o => wasDone[o] = !!planOf(o.slice(0,7)).done[o]);
+  e.rows.filter(x => x.O2!==O).forEach(x => {
+    const dst = planOf(x.O2.slice(0,7)), c = dst.days[x.O2] = dst.days[x.O2] || {}, had = num(c[x.f.id]) > 0, acc = accOf(O, x.f);
+    if (wasDone[x.O2]) setAcc(O, x.f, ""); else moveAcc(O, x.O2, x.f, had);
+    c[x.f.id] = r1(num(c[x.f.id]) + x.amt); delete src.days[O][x.f.id];
+    log.moves.push({ fid:x.f.id, amt:x.amt, O2:x.O2, had, acc });
+  });
+  if (!Object.keys(src.days[O]).length) delete src.days[O];
+  if (pts && !src.days[O]){   // ポイントで払う額も一緒に移す
+    const o = log.moves.slice().sort((a,b) => b.amt-a.amt)[0].O2, p = planOf(o.slice(0,7)); p.points = p.points || {};
+    p.points[o] = num(p.points[o]) + pts; delete src.points[O]; log.pts = pts; log.ptO = o;
+  }
+  if (order){
+    log.ids = {};
+    e.o2s.forEach(o => {
+      const p = planOf(o.slice(0,7));
+      if (!wasDone[o]) { doneDay(o); log.ids[o] = null; return; }
+      const mv = log.moves.filter(m => m.O2===o);   // もう注文済みの日には、動かした分だけ足す
+      log.ids[o] = buyCells(o, Object.fromEntries(mv.map(m => [m.fid, m.amt])), log.ptO===o ? pts : 0, f => mv.find(m => m.fid===f.id).acc);
+      p.done[o] = p.done[o].concat(log.ids[o]);
+    });
+  }
+  lastEarly = log; lastDone = null; lastDoneAt = Date.now();
+  selT = T; selDay = e.o2s[0]; planYm = T.slice(0,7); calEdit = null; closeSheet(); render();
+}
+// まだ元に戻せるか（そのあとで金額や注文済みを変えていたら、戻さない）
+function earlyOk(){
+  const l = lastEarly; if (!l) return false;
+  const p = o => planOf(o.slice(0,7));
+  return !p(l.O).done[l.O] && l.moves.every(m => r1(num((p(m.O2).days[m.O2]||{})[m.fid])) >= m.amt && !!p(m.O2).done[m.O2]===!!l.ids)
+    && Object.entries(l.ids||{}).every(([o, ids]) => !ids || ids.every(id => p(o).done[o].includes(id)));
+}
+function earlyUndo(){
+  if (!earlyOk()) return;
+  const l = lastEarly, src = planOf(l.O.slice(0,7));
+  Object.entries(l.ids||{}).forEach(([o, ids]) => { if (!ids) return undoDay(o); ids.forEach(undoTx); const p = planOf(o.slice(0,7)); p.done[o] = p.done[o].filter(id => !ids.includes(id)); });
+  l.moves.forEach(m => {
+    const p = planOf(m.O2.slice(0,7)), c = p.days[m.O2], f = fundById(m.fid), v = r1(num(c[m.fid]) - m.amt);
+    if (v > 0) c[m.fid] = v; else delete c[m.fid];
+    if (!Object.keys(c).length) delete p.days[m.O2];
+    if (!m.had && !p.done[m.O2]) setAcc(m.O2, f, "");
+    const s0 = src.days[l.O] = src.days[l.O] || {}; s0[m.fid] = r1(num(s0[m.fid]) + m.amt); setAcc(l.O, f, m.acc);
+  });
+  if (l.pts){ const p = planOf(l.ptO.slice(0,7)), v = num(p.points[l.ptO]) - l.pts; if (v > 0) p.points[l.ptO] = v; else delete p.points[l.ptO]; src.points = src.points || {}; src.points[l.O] = num(src.points[l.O]) + l.pts; }
+  lastEarly = null; selT = null; selDay = l.O; planYm = l.O.slice(0,7);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.tagName==="INPUT" || b.tagName==="SELECT") return;
+  if (b.closest("summary")) e.preventDefault();
+  const a = b.dataset.act, v = b.dataset.v;
+  const amtIn = () => num(($("#fAmt")||{}).value), dateIn = () => ($("#fDate")||{}).value || ds(today());
+  switch(a){
+    case "fmove": {
+      const i = S.funds.findIndex(f => f.id===b.dataset.id), j = i + (+v);
+      if (j < 0 || j >= S.funds.length) return;
+      [S.funds[i], S.funds[j]] = [S.funds[j], S.funds[i]]; break;
+    }
+    case "cutAll": { const t = $("#cutAll").value; if (!t) return; S.funds.forEach(f => { if (f.kind==="fund") f.cut = t; }); break; }
+    case "fopenAll": S.funds.forEach(f => openFunds.add(f.id)); break;
+    case "fcloseAll": openFunds.clear(); break;
+    case "nisaAdd": editNisa(x => x.plan.push(0)); break;
+    case "nisaSave": if (nisaDraft) { S.nisaPlan = nisaDraft.plan; S.nisaStart = nisaDraft.start; nisaDraft = null; } break;
+    case "nisaUndo": nisaDraft = null; break;
+    case "nisaDel": editNisa(x => { x.plan.pop(); fitNisa(-1); }); break;
+    case "plus": {
+      const inp = b.parentNode.querySelector("input"); if (!inp || inp.disabled) return;
+      const step = b.dataset.step ? num(b.dataset.step) : 10000;
+      inp.value = inp.classList.contains("yen") ? (num(inp.value) + step).toLocaleString("ja-JP") : String(Math.round((num(inp.value) + step)*10)/10);
+      if (sheet && sheet.mode==="check") checkBank();
+      if (inp.dataset.act) inp.dispatchEvent(new Event("change", { bubbles:true }));
+      return;
+    }
+    case "tab": if (S.tab!==v) { S.tab = v; window.scrollTo(0,0); } break;
+    case "goplan": S.tab = "plan"; planYm = v; break;
+    case "ics": {
+      const { text, n } = makeIcs();
+      if (!n) { alert("これからの注文予定がありません。"); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type:"text/calendar" })); a.download = "注文予定.ics";
+      document.body.appendChild(a); a.click(); a.remove();
+      alert(`${n}件の注文日をファイルにしました。iPhoneでは、開いて「すべてを追加」を押すとカレンダーに入ります。`);
+      return;
+    }
+    case "zero": { const inp = b.parentNode.querySelector("input"); if (!inp || inp.disabled) return; inp.value = ""; inp.dispatchEvent(new Event("change", { bubbles:true })); return; }
+    case "wday": { const d = +v; S.tradeDays = S.tradeDays.includes(d) ? S.tradeDays.filter(x => x!==d) : S.tradeDays.concat(d).sort(); break; }
+    case "planMove": selT = null; planYm = nextYm(planYm, +v); break;
+    case "selDay": selDay = v; break;
+    case "selTrade": {   // 約定日を押したら、マスの中で入力。下にその約定日の分を出す
+      selDay = orderForTrade(v); selT = v;
+      if (calEdit===v) return;
+      calEdit = tradeAmt(v).done ? null : v; focusCin = true;
+      break;
+    }
+    case "early": openEarly(v); return;
+    case "earlyPick": sheet.T = v; renderSheet(); return;
+    case "earlyYm": sheet.ym = nextYm(sheet.ym, +v); renderSheet(); return;
+    case "earlyGo": earlyGo(v==="1"); return;
+    case "earlyUndo": earlyUndo(); break;
+    case "goday": if (sheet) closeSheet(); S.tab = "plan"; planYm = v.slice(0,7); selDay = v; selT = null; break;
+    case "tStep": { const tr = tradeDatesOf(planYm), cur = selT; let k = tr.findIndex(t => +v>0 ? t > cur : false); if (+v<0) { const prev = tr.filter(t => t < cur); k = prev.length ? tr.indexOf(prev[prev.length-1]) : -1; } if (tr[k]) { selT = tr[k]; selDay = orderForTrade(selT); calEdit = null; } break; }
+    case "moveT": moveTradeFunds(v, ($("#moveToT")||{}).value); break;
+    case "selStep": { const tr = orderDatesOf(planYm), k = tr.indexOf(selDay) + (+v); if (tr[k]) selDay = tr[k]; break; }
+    case "planRule": {
+      const pl = planOf(planYm);
+      if (!planFunds().some(f => num(amtsOf(planYm)[f.id]))) { alert("先に、今月の追加投資の金額を入れてください。"); return; }
+      if (Object.keys(pl.days).some(O => dayTotal(pl,O) && openDay(pl,O)) && !confirm("まだ注文していない日の金額を、振り分け直します（手で動かした分も変わります）。よろしいですか？")) return;
+      distribute(planYm); calEdit = null; break;
+    }
+    case "ruleApply": resplitPlans(); break;
+    case "bankFix": { const diff = num($("#shAmt").value) - bankFace(); if (Math.abs(diff) < 1) return;
+      addTx({ d:ds(today()), t: diff<0 ? "expense" : "income", amt:Math.abs(diff), memo:"残高合わせ" }); S.bank += diff; closeSheet(); break; }
+    case "planCopy": {
+      const prev = S.plans[nextYm(planYm,-1)], pl = planOf(planYm);
+      if (!prev || !prev.days || !Object.keys(prev.days).length) { alert("先月の計画がありません。"); return; }
+      const pt = orderDatesOf(nextYm(planYm,-1)), ct = orderDatesOf(planYm);
+      if (ct.some(T => dayTotal(pl,T) && openDay(pl,T)) && !confirm("まだ注文していない日の金額を、先月の計画で上書きします。よろしいですか？")) return;
+      const opens = new Set(ct.filter(T => openDay(pl, T)));   // 締切を過ぎた日には入れない
+      ct.forEach((T,i) => { if (!opens.has(T)) return; const src = prev.days[pt[Math.min(i, pt.length-1)]]; pl.days[T] = src ? { ...src } : {};
+        const ac = (prev.acc||{})[pt[Math.min(i, pt.length-1)]]; if (pl.acc) delete pl.acc[T]; if (ac) { pl.acc = pl.acc || {}; pl.acc[T] = { ...ac }; } });
+      pl.amts = { ...(prev.amts||S.amts||{}) }; delete pl.ruleSig; break;
+    }
+    case "planClear": if (confirm("この月の計画を空にしますか？（注文済みの日は残ります）")) { const pl = planOf(planYm); Object.keys(pl.days).forEach(T => { if (!pl.done[T]) { delete pl.days[T]; if (pl.acc) delete pl.acc[T]; } }); } break;
+    case "doneDay":
+      if (Date.now() - lastDoneAt < 800) return;   // 続けて押して、次の注文まで記録してしまうのを防ぐ
+      if (orderOpenAt(v) > new Date()) { alert(`この注文は、${openLabel(orderOpenAt(v))}。`); return; }
+      lastDoneAt = Date.now(); doneDay(v); lastDone = b.closest(".notice,#sheet") ? v : null; if (sheet) closeSheet(); break;
+    case "moveDay": moveDay(v, ($("#moveTo")||{}).value); break;
+    case "undoTsumi": if (confirm("この月の積立の反映を取り消しますか？（買付余力・元本・口数を元に戻します）")) undoTsumi(v); break;
+    case "redoTsumi": delete S.tsumi.done[v]; break;
+    case "addTsumi": { const f = S.funds.find(x => x.kind==="fund"); const od = (it => tsumiDate(it, ymOf(today())))({ fundId:f.id });
+      S.tsumi.items.push({ id:uid(), fundId:f.id, amt:0, pay:"sec", since: od && od <= today() ? nextYm(ymOf(today())) : ymOf(today()) }); break; }
+    case "delTsumi": if (confirm("この積立を削除しますか？（反映済みの分はそのまま残ります）")) S.tsumi.items = S.tsumi.items.filter(x => x.id!==b.dataset.id); break;
+    case "undoDay": if (confirm("この日の注文を取り消しますか？（買付余力・元本・口数・NISA枠を元に戻します）")) undoDay(v); break;
+    case "sheet": openSheet(v, b.dataset.m); return;
+    case "sheetMode": { const was = sheet.mode, keep = ($("#shAmt")||{}).value || ""; openSheet(sheet.k, v); $("#shAmt").value = v==="check" || was==="check" ? "" : keep; return; }
+    case "sheetClose": closeSheet(); return;
+    case "toHist": { closeSheet(); histOpen = true; S.tab = "home"; render();   // 履歴を全部ひらいて、そこまで動かす
+      const c = $("#histTop").closest(".card");
+      c.scrollIntoView({ block:"start" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); return; }
+    case "sheetSave": saveSheet(); return;
+    case "sheetForce": saveSheet(true); return;
+    case "sheetPlan":
+      if (orderOpenAt(v) > new Date()) { alert(`この注文は、${openLabel(orderOpenAt(v))}。`); return; }
+      if (!planOf(v.slice(0,7)).done[v]) { doneDay(v); lastDone = v; } closeSheet(); break;
+    case "delTx": {
+      const t = S.tx.find(x=>x.id===b.dataset.id); if (!t || !confirm("削除しますか？（残高も元に戻します）")) return;
+      if (t.t==="salary") S.bank -= t.amt;
+      if (t.t==="transfer"){ S.bank += t.amt; S.sec -= t.amt; }
+      if (t.t==="expense") { if (t.acc==="cash") S.cash += t.amt; else S.bank += t.amt; }
+      if (t.t==="income") { if (t.acc==="cash") S.cash -= t.amt; else S.bank -= t.amt; }
+      if (t.t==="withdraw"){ S.bank += t.amt; S.cash -= t.amt; }
+      if (t.t==="buy"){ if (!t.manual) return; undoBuy(t); }
+      S.tx = S.tx.filter(x => x.id!==t.id); break;
+    }
+    case "addFund": {
+      const name = $("#newFund").value.trim(); if (!name) return;
+      const code = $("#newCode").value.trim();
+      S.funds.push({ id:"f"+(code||uid()), name, kind:"fund", code, group:"sat", nisa:"growth", units:0, cost:0, qty:0, days:6, hol:"us", inPlan:false });
+      break;
+    }
+    case "delFund": { const f = fundById(b.dataset.id); if (f && confirm(`${f.name} を削除しますか？`)) S.funds = S.funds.filter(x => x.id!==f.id); break; }
+    case "addRec": S.recurring.push({ id:uid(), name:"", amt:0, day:27, since:ymOf(today()) }); break;
+    case "delRec": if (confirm("この定期支出を削除しますか？（すでに入った支出はそのまま残ります）")) S.recurring = S.recurring.filter(r => r.id!==b.dataset.id); break;
+    case "fcolorReset": { const f = fundById(b.dataset.id); if (f) { delete f.color; delete f.colorOf; } break; }
+    case "acolorReset": { const c = { ...(S.colors||{}) }; delete c[b.dataset.id]; S.colors = c; break; }
+    case "icsAdd": S.icsAlerts = icsAlerts().concat({ d:0, t:"14:00" }); break;
+    case "icsDel": S.icsAlerts = icsAlerts().filter((x,i) => i!==+b.dataset.i); break;
+    case "addRule": { const fs = planFunds(), am = amtsOf(planYm||ymOf(today())), big = fs.slice().sort((x,y) => num(am[y.id])-num(am[x.id]))[0], small = fs.find(f => !num(am[f.id])) || fs.find(f => f!==big) || big;
+      if (!big) { alert("先に、計画に使う銘柄を追加してください。"); return; }
+      S.rules.push({ fundId:small.id, ind:"dd", op:"<", val:-15, act:"add", add:1, mult:1.5, from: big!==small ? big.id : "" }); } resplitPlans(); break;
+    case "delRule": S.rules.splice(+b.dataset.i, 1); resplitPlans(); break;
+    case "codeCopy": copyCode(); return;
+    case "codePaste": pasteToBox().then(ok => { if (ok) codeMsg("貼り付けました。「読込」を押してください。"); }); return;
+    case "codePasteLoad": pasteToBox().then(ok => { if (ok) loadCode(); }); return;
+    case "codeLoad": loadCode(); return;
+    case "reset": if (confirm("このページのデータを全部消します。元に戻せません。よろしいですか？")) { localStorage.removeItem(KEY); S = defaultState(); } break;
+    default: return;
+  }
+  render();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key==="Enter" && e.target.classList && e.target.classList.contains("cin")){ e.preventDefault(); calNext = true; e.target.blur(); }
+  if (e.key==="Escape" && e.target.classList && e.target.classList.contains("cin")){ calEdit = null; render(); }
+});
+document.addEventListener("input", e => {
+  const el = e.target; if (!el.classList || !el.classList.contains("yen")) return;
+  const pos = el.selectionStart || 0, before = el.value.slice(0, pos).replace(/[^0-9]/g, "").length;
+  const digits = el.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+  const out = digits ? Number(digits).toLocaleString("ja-JP") : "";
+  el.value = out;
+  let k = 0, p = 0; while (p < out.length && k < before){ if (/\d/.test(out[p])) k++; p++; }
+  try{ el.setSelectionRange(p, p); }catch(err){}
+});
+document.addEventListener("change", e => {
+  const el = e.target, a = el.dataset.act; if (!a) return;
+  const v = el.value;
+  switch(a){
+    case "cval": {
+      const T = el.dataset.t;
+      splitTrade(T, manVal(v));
+      if (calNext){ // 次の約定日へ
+        calNext = false;
+        const nx = tradeDatesOf(planYm).find(t => t > T); calEdit = nx || null;
+      } else calEdit = calPending && calPending!==T ? calPending : null;
+      calPending = null;
+      selDay = orderForTrade(calEdit || T); selT = calEdit || T; focusCin = !!calEdit;
+      break;
+    }
+    case "tcell": {
+      const T = el.dataset.t, f = fundById(el.dataset.f), O = fundOrderFor(f, T), p = planOf(O.slice(0,7)); if (p.done[O]) return;
+      const x = num(v)/10000; p.days[O] = p.days[O] || {};
+      if (x) p.days[O][f.id] = x; else { delete p.days[O][f.id]; if (!Object.keys(p.days[O]).length) delete p.days[O]; }
+      break;
+    }
+    case "dcell": { const T = el.dataset.t, pl = planOf(T.slice(0,7)); pl.days[T] = pl.days[T] || {};
+      const x = el.classList.contains("yen") ? num(v)/10000 : num(v);   // 円の欄は万に直して持つ
+      if (x) pl.days[T][el.dataset.f] = x; else delete pl.days[T][el.dataset.f]; break; }
+    case "dpts": { const pl = planOf(el.dataset.t.slice(0,7)); pl.points = pl.points || {}; pl.points[el.dataset.t] = num(v); break; }
+    case "planAmt": {   // 合計は変えない。増減した分は、ほかのいちばん多い銘柄で調整する
+      const fs = planFunds(), am = amtsOf(planYm), fl = floorsOf(planYm), id = el.dataset.f, sum = l => r1(l.reduce((a,b)=>a+b,0)), ot = fs.filter(f => f.id!==id);
+      const cur = fitFloor(am, fl, fs), total = sum(fs.map(f => cur[f.id])); let x = Math.max(fl[id]||0, r1(manVal(v)));
+      if (!ot.length) { setAmts({ [id]:x }); break; }
+      x = Math.min(x, r1(total - sum(ot.map(f => fl[f.id]||0))));
+      const adj = from => {   // ほかの銘柄で合計を合わせる。引くのは、注文済みより多い分から
+        const o = { [id]:x }; ot.forEach(f => o[f.id] = Math.max(0, num(from[f.id])));
+        let d = r1(total - sum(Object.values(o)));
+        if (d > 0) { const t = ot.reduce((p,q) => cur[q.id] > cur[p.id] ? q : p).id; o[t] = r1(o[t] + d); }
+        while (d < -0.001) { const sl = f => r1(o[f.id] - (fl[f.id]||0)), t = ot.reduce((p,q) => sl(q) > sl(p) ? q : p), y = Math.min(-d, sl(t)); if (!(y > 0)) break; o[t.id] = r1(o[t.id] - y); d = r1(d + y); }
+        return o; };
+      let o = adj(am); const ck = fitFloor(o, fl, fs);
+      if (Math.abs(ck[id]-x) > 0.001 || Math.abs(sum(fs.map(f => ck[f.id])) - total) > 0.001) o = adj(cur);   // 元の金額のままだと入れた額にならないときは、注文済みを反映した額から計算する
+      setAmts(o); break; }
+    case "planTotal": {   // 合計を変えたら、今の割合のまま、1回の単位で銘柄に分ける
+      const fs = planFunds(), am = amtsOf(planYm), x = r1(Math.max(Object.entries(floorsOf(planYm)).reduce((a,[id,q]) => fs.some(f => f.id===id) ? a+q : a, 0), manVal(v))), W = fs.reduce((a,f) => a+num(am[f.id]), 0), o = {}; if (!fs.length) break;
+      const w = fs.map((f,i) => W ? num(am[f.id])/W : i ? 0 : 1), u = unitOf(), ex = w.map(q => x*q/u), n = ex.map(q => Math.floor(q+1e-9)), big = w.indexOf(Math.max(...w));
+      let left = Math.floor(x/u + 1e-9) - n.reduce((a,b)=>a+b,0);
+      ex.map((q,i) => [q-n[i], i]).sort((a,b) => b[0]-a[0]).forEach(([q,i]) => { if (left > 0 && w[i]) { n[i]++; left--; } });
+      fs.forEach((f,i) => o[f.id] = r1(n[i]*u)); o[fs[big].id] = r1(o[fs[big].id] + x - fs.reduce((a,f) => a+o[f.id], 0));
+      setAmts(o); break; }
+    case "unit": S.unit = num(v) || 1; break;
+    case "cardSet": S.card = { ...(S.card||{}), [el.dataset.k]: Math.min(31, Math.max(1, num(v) || 27)) }; break;
+    case "sset": S[el.dataset.k] = num(v); break;
+    case "fset": {
+      const f = fundById(el.dataset.id), k = el.dataset.k;
+      if (["qty","units","cost","days","manualNav"].includes(k)) f[k] = num(v);
+      else if (k==="inPlan") f[k] = v==="1";
+      else f[k] = v.trim();
+      if (k==="days" && f.days < 1) f.days = 1;
+      break;
+    }
+    case "fgain": { const f = fundById(el.dataset.id), g = parseFloat(String(v).replace(/[,，円\s]/g,"").replace(/[−－ー]/,"-")); if (!isFinite(g)) return;
+      if (!valueOf(f)) { alert("先に評価額（または口数・数量）を入れてください。"); return; }
+      f.cost = Math.round(valueOf(f) - g); break; }
+    case "fprice": { const f = fundById(el.dataset.id), pr = num(v); if (!pr) return;
+      if (f.kind==="btc") { if (!f.qty) { alert("先に数量を入れてください。"); return; } f.cost = Math.round(f.qty * pr); }
+      else { if (!f.units) { alert("先に口数（または評価額）を入れてください。"); return; } f.cost = Math.round(f.units * pr / 10000); }
+      break; }
+    case "fval": { const f = fundById(el.dataset.id), nav = navOf(f); if (!nav){ alert("基準価額がないので、口数を計算できません。基準価額を手で入れてください。"); return; } f.units = num(v)/nav*10000; break; }
+    case "tsset": { const it = S.tsumi.items.find(x => x.id===el.dataset.id); it[el.dataset.k] = el.dataset.k==="amt" ? num(v) : v; break; }
+    case "tsday": S.tsumi.day = Math.min(28, Math.max(1, num(v)||7)); break;
+    case "recset": { const r = S.recurring.find(x => x.id===el.dataset.id); r[el.dataset.k] = el.dataset.k==="name" ? v.trim() : num(v); break; }
+    case "planFund": {
+      if (v==="__new"){
+        const name = (prompt("銘柄の名前を入れてください") || "").trim();
+        if (name) { const same = S.funds.find(f => f.kind==="fund" && f.name===name);
+          if (same) same.inPlan = true;
+          else S.funds.push({ id:"f"+uid(), name, kind:"fund", code:"", group:"sat", nisa:"growth", units:0, cost:0, qty:0, days:6, hol:"us", inPlan:true }); }
+      } else if (v) { const f = fundById(v); if (f) f.inPlan = true; }
+      break;
+    }
+    case "ordAcc": { const f = fundById(el.dataset.f), O = el.dataset.t; if (f && !planOf(O.slice(0,7)).done[O]) setAcc(O, f, v); break; }
+    case "fcolor": { const f = fundById(el.dataset.id); if (f && hexOk(v)) { f.color = v; delete f.colorOf; } break; }
+    case "fcolorOf": { const f = fundById(el.dataset.id); if (!f) break; if (v) { f.colorOf = v; delete f.color; } else delete f.colorOf; break; }
+    case "acolor": if (hexOk(v)) S.colors = { ...(S.colors||{}), [el.dataset.id]: v }; break;
+    case "rset": { const r = S.rules[+el.dataset.i]; r[el.dataset.k] = ["val","mult","add"].includes(el.dataset.k) ? num(String(v).replace(/[−－ー]/g,"-").replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0)-0xFEE0))) : v; resplitPlans(); break; }
+    case "tradeDays": S.tradeDays = [...new Set([...v].map(c => WD.indexOf(c)).filter(i => i>0 && i<6))]; break;
+    case "bankName": S.bankName = v.trim(); break;
+    case "icsSet": { if (el.dataset.k==="t" && !v) break; S.icsAlerts = icsAlerts().map((x,i) => i===+el.dataset.i ? { ...x, [el.dataset.k]: el.dataset.k==="d" ? +v : v } : { ...x }); break; }
+    case "nisaYear": { const i = +el.dataset.i; editNisa(x => { x.plan[i] = r1(Math.min(360, Math.max(0, manVal(v)))); fitNisa(i); }); break; }
+    case "nisaStart": editNisa(x => { x.start = num(v) || x.start; }); break;
+    case "nbase": {
+      if (el.dataset.k==="life") S.nisaBase.life = num(v);
+      else { const y = el.dataset.y; S.nisaBase.years[y] = S.nisaBase.years[y] || {}; S.nisaBase.years[y][el.dataset.k] = num(v); }
+      break;
+    }
+    default: return;
+  }
+  render();
+});
+
+// 銘柄の ≡ をドラッグして並べ替え
+let fdrag = null;
+document.addEventListener("pointerdown", e => {
+  const h = e.target.closest("[data-handle]"); if (!h) return;
+  e.preventDefault();
+  const card = h.closest(".fcard"); card.classList.add("dragging");
+  fdrag = { id:h.dataset.handle, card, target:null, after:false };
+});
+document.addEventListener("pointermove", e => {
+  if (!fdrag) return; e.preventDefault();
+  document.querySelectorAll(".fcard.dropb,.fcard.dropa").forEach(c => c.classList.remove("dropb","dropa"));
+  const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest(".fcard");
+  if (c && c!==fdrag.card){ const r = c.getBoundingClientRect(); fdrag.after = e.clientY > r.top + r.height/2; fdrag.target = c.dataset.fid; c.classList.add(fdrag.after?"dropa":"dropb"); }
+  else fdrag.target = null;
+  if (e.clientY < 60) window.scrollBy(0,-12); else if (e.clientY > window.innerHeight-110) window.scrollBy(0,12);
+}, { passive:false });
+document.addEventListener("pointerup", () => {
+  if (!fdrag) return;
+  const d0 = fdrag; fdrag = null; d0.card.classList.remove("dragging");
+  if (!d0.target) { render(); return; }
+  const item = S.funds.splice(S.funds.findIndex(f => f.id===d0.id), 1)[0];
+  let j = S.funds.findIndex(f => f.id===d0.target); if (d0.after) j++;
+  S.funds.splice(j, 0, item); dragLock = Date.now(); render();
+});
+document.addEventListener("click", e => { if (e.target.closest("[data-handle]")) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
+// カレンダーの「約」がある日をドラッグして、別の日に移す
+let drag = null, dragLock = 0;
+function manVal(v){ const x = parseFloat(String(v).replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0)-0xFEE0))); return isFinite(x) ? x : 0; }
+// 入力欄の数字が選ばれていると、ブラウザの文字ドラッグが先に始まってしまうので止める
+document.addEventListener("dragstart", e => { const n = e.target.nodeType===1 ? e.target : e.target.parentElement; if (n && n.closest(".cal")) e.preventDefault(); });
+document.addEventListener("pointerdown", e => {
+  const c = e.target.closest(".cd[data-drag]"); if (!c) return;
+  drag = { T:c.dataset.drag, kind:c.dataset.kind||"o", tr:c.dataset.tr, cell:c, inp:c.querySelector(".cin"), x:e.clientX, y:e.clientY, on:false, ghost:null, over:null };
+});
+document.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.on && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 8){
+    // 入力中は、マスの外に出てから移動を始める（マスの中では文字を選べるように）
+    if (drag.inp && drag.cell.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
+    const amt = drag.inp ? manVal(drag.inp.value) : drag.kind==="t" ? tradeAmt(drag.tr).a : 0;
+    drag.zero = drag.kind==="t" && !(amt > 0);
+    drag.on = true; drag.ghost = document.createElement("div"); drag.ghost.className = "ghost";
+    drag.ghost.textContent = drag.zero ? "0なので移すものがありません" : drag.kind==="t" ? `${md(drag.tr)} 約定の ${fmtMan(amt)}万 を移動` : `${md(drag.T)} の注文 ${dayTotal(planOf(drag.T.slice(0,7)), drag.T).toFixed(1)}万 を移動`; document.body.appendChild(drag.ghost);
+  }
+  if (!drag.on) return;
+  e.preventDefault();
+  drag.ghost.style.left = (e.clientX+12)+"px"; drag.ghost.style.top = (e.clientY+12)+"px";
+  const el = document.elementFromPoint(e.clientX, e.clientY), tgt = el && el.closest(".cd[data-v]");
+  if (drag.over && drag.over!==tgt) drag.over.classList.remove("drop");
+  const self = drag.kind==="t" ? drag.tr : drag.T;
+  if (tgt && !drag.zero && tgt.dataset.v!==self) { tgt.classList.add("drop"); drag.over = tgt; } else drag.over = null;
+}, { passive:false });
+document.addEventListener("pointerup", e => {
+  if (!drag) return;
+  const d0 = drag; drag = null;
+  if (!d0.on) return;
+  d0.ghost.remove(); dragLock = Date.now();
+  if (d0.over){
+    if (d0.inp){   // 入力途中の数字を先に入れてから移す（同じ数字なら銘柄の分け方はそのまま）
+      delete d0.inp.dataset.act; calPending = null;
+      const x = manVal(d0.inp.value); if (Math.abs(x - tradeAmt(d0.tr).a) > 0.001) splitTrade(d0.tr, x);
+    }
+    if (d0.kind==="t"){ moveTradeFunds(d0.tr, d0.over.dataset.v); calEdit = null; }   // 約定日で移す：移した先の前の営業日が注文日
+    else moveDay(d0.T, d0.over.dataset.v);
+    render();
+  }
+});
+document.addEventListener("pointercancel", () => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; });
+document.addEventListener("click", e => { if (Date.now() - dragLock < 400 && e.target.closest(".cal")) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+/* ========== 端末間の引き継ぎ（コードのコピー＆貼り付け） ========== */
+const toCode = obj => "SK1:" + btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+// 貼り付けで混ざった改行・スペース・全角文字などは取り除いてから読む（頭に SK1: がない前のコードも読める）
+const fromCode = code => {
+  let c = String(code).replace(/[Ａ-Ｚａ-ｚ０-９＋／＝：]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  if (/ZK1:/i.test(c)) throw new Error("残業ページのコードです");
+  c = c.replace(/^[\s\S]*?SK1:/i, "").replace(/[^A-Za-z0-9+\/=]/g, "");
+  while (c.length % 4) c += "=";
+  return JSON.parse(decodeURIComponent(escape(atob(c))));
+};
+const codeMsg = t => { const el = $("#codeMsg"); if (el) el.textContent = t; };
+// クリップボードから貼り付け欄へ。成功したら true（iPhoneでは「ペースト」の確認が出ることがある）
+async function pasteToBox(){
+  try{
+    const t = await navigator.clipboard.readText();
+    if (!t){ codeMsg("クリップボードが空です。"); return false; }
+    $("#codeBox").value = t; return true;
+  }catch(e){
+    codeMsg("自動で貼り付けできませんでした。上の欄を長押しして「ペースト」してから「読込」を押してください。");
+    const box = $("#codeBox"); if (box) box.focus(); return false;
+  }
+}
+async function copyCode(){
+  const code = toCode(S), box = $("#codeBox");
+  try{ await navigator.clipboard.writeText(code); codeMsg("コピーしました。LINEやメールで自分に送ってください。"); }
+  catch(e){ box.value = code; box.select(); codeMsg("上の欄のコードを長押し（右クリック）でコピーしてください。"); }
+}
+function loadCode(){
+  const code = $("#codeBox").value;
+  if (!code.trim()){ codeMsg("コードを貼り付けてください。"); return; }
+  try{
+    let s = fromCode(code);
+    if (!s || s.v!==1 || !Array.isArray(s.funds) || !s.plans) throw new Error("資産管理のコードではありません");
+    s = migrate(Object.assign(defaultState(), s));
+    if (!confirm("この端末のデータを、貼り付けたデータで置き換えます。よろしいですか？")) return;
+    const old = S;
+    try{ S = s; planYm = selDay = selT = calEdit = lastDone = lastEarly = nisaDraft = null; S.tab = "set"; render(); }
+    catch(e){ S = old; render(); throw e; }   // 表示できないデータなら、元に戻す
+    codeMsg("読み込みました。");
+  }catch(e){ codeMsg("読み込めませんでした（" + (e && e.message ? e.message : e) + "）。コードが途中で切れていないか確認してください。"); }
+}
+
+if (!S.bankNet && localStorage.getItem(KEY)) localStorage.setItem(KEY+"-before-net", localStorage.getItem(KEY));   // 作りを変える前の控え
+try{ S = migrate(S); }catch(e){
+  // 変換に失敗しても、元のデータは控えに残す
+  localStorage.setItem(KEY+"-backup-"+Date.now(), localStorage.getItem(KEY) || "");
+  console.error(e);
+}
+render();
+loadAllPrices();
+</script>
+</body>
+</html>

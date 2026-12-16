@@ -1,0 +1,13 @@
+[
+  {"name": "全世界半導体", "official": "iFreeNEXT 全世界半導体株インデックス", "isin": "JP90C000S1V4", "code": "04312257"},
+  {"name": "SOX指数", "official": "ニッセイSOX指数インデックスファンド（米国半導体株）", "isin": "JP90C000PDZ3", "code": "29314233"},
+  {"name": "Zテック20", "official": "iFreePlus 世界トレンド・テクノロジー株（Zテック20）", "isin": "JP90C000RE97", "code": "0431124C"},
+  {"name": "一歩テック", "official": "一歩先いくUSテック・トップ20インデックス", "isin": "JP90C000QLW1", "code": "04314243"},
+  {"name": "S&P10", "official": "Tracers S&P500トップ10インデックス（米国株式）", "isin": "JP90C000QTY0", "code": "02312245"},
+  {"name": "メガ10", "official": "ニッセイ・S米国グロース株式メガ10インデックスファンド", "isin": "JP90C000S9M6", "code": "2931225B"},
+  {"name": "FANG+", "official": "iFreeNEXT FANG+インデックス", "isin": "JP90C000FZD4", "code": "04311181"},
+  {"name": "ゴールド", "official": "SBI・iシェアーズ・ゴールドファンド（為替ヘッジなし）", "isin": "JP90C000PLM4", "code": "8931A236"},
+  {"name": "オルカン", "official": "eMAXIS Slim 全世界株式（オール・カントリー）", "isin": "JP90C000H1T1", "code": "0331418A"},
+  {"name": "S&P500", "official": "eMAXIS Slim 米国株式（S&P500）", "isin": "JP90C000GKC6", "code": "03311187"},
+  {"name": "NASDAQ", "official": "SBI NASDAQ100インデックス・ファンド", "isin": "JP90C000SWF9", "code": "89311265"}
+]
