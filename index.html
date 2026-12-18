@@ -2,15 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0f1216">
+<meta name="theme-color" content="#f6f7f9">
 <title>資産管理</title>
 <style>
   :root{
-    color-scheme:dark;
-    --bg:#0f1216; --card:#181c22; --card2:#1f242b; --ink:#e6e9ee; --sub:#8b95a3; --line:#2a3039;
-    --accent:#5aa9ff; --up:#4cc38a; --down:#ff6b6b; --warn:#f0b54a; --core:#5aa9ff; --sat:#ff7a7a; --other:#b39cff;
+    color-scheme:light;
+    --bg:#f6f7f9; --card:#fff; --card2:#f4f6f9; --ink:#1f2933; --sub:#5d6976; --line:#e0e5eb;
+    --accent:#1565c0; --up:#2e7d32; --down:#c62828; --warn:#9a5b00; --core:#1565c0; --sat:#d9534f; --other:#7b5cd6;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -23,15 +23,15 @@
   .muted{color:var(--sub);font-size:13px}
   .small{font-size:12px}
   .up{color:var(--up)} .down{color:var(--down)}
-  button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:9px;padding:6px 12px;cursor:pointer}
-  button:hover{border-color:#3d4652}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:600}
+  button{font:inherit;font-size:14px;border:1px solid #cfd7e0;background:#fff;color:var(--ink);border-radius:9px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:#a9b5c2}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   button:disabled{background:var(--card2);border-color:var(--line);color:var(--sub);opacity:.55;cursor:not-allowed}
   button.danger{color:var(--down)}
   button.mini{font-size:12px;padding:3px 8px}
-  input,select,textarea{font:inherit;color:var(--ink);background:#0c0f13;border:1px solid #333b46;border-radius:8px;padding:5px 8px}
+  input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #c3ccd6;border-radius:8px;padding:5px 8px}
   input[type=number],input.num{text-align:right}
-  input:focus,select:focus,textarea:focus{outline:2px solid #2d6fb8;border-color:transparent}
+  input:focus,select:focus,textarea:focus{outline:2px solid #64a1e0;border-color:transparent}
   table{border-collapse:collapse;width:100%}
   th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
   th{color:var(--sub);font-weight:500;font-size:12px}
@@ -41,61 +41,62 @@
   .kpi{background:var(--card2);border-radius:10px;padding:10px}
   .kpi .v{font-size:20px;font-weight:700}
   .kpi.big .v{font-size:28px}
-  .kpi .k{font-size:12px;color:#fff;font-weight:700}
+  .kpi .k{font-size:12px;color:var(--ink);font-weight:700}
   .notice{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;border:1px solid}
-  .notice.warn{background:#2a2112;border-color:#5a4520;color:#ffd58a}
-  .notice.info{background:#11233a;border-color:#22456e;color:#bcdcff}
-  .notice.red{background:#2e1517;border-color:#6a2a2e;color:#ffb3b3}
+  .notice.warn{background:#fff8e6;border-color:#f0d9a0;color:#7a4b00}
+  .notice.info{background:#eef5ff;border-color:#c5dbf5;color:#174a82}
+  .notice.red{background:#fff1f0;border-color:#f5c2c0;color:#8a1c1c}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
-  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#262c35;color:var(--sub);margin-left:4px}
-  .bar{height:8px;background:#262c35;border-radius:6px;overflow:hidden}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#e8ecf1;color:var(--sub);margin-left:4px}
+  .bar{height:8px;background:#e8ecf1;border-radius:6px;overflow:hidden}
   .bar>i{display:block;height:100%;background:var(--accent)}
   .bar.over>i{background:var(--down)}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .row>label{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:2px}
   details>summary{cursor:pointer;color:var(--accent);font-size:14px;margin:4px 0}
-  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:560px;margin:0 auto;user-select:none;-webkit-user-select:none}
+  .cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:560px;margin:0 auto;user-select:none;-webkit-user-select:none}
   .cal .ch{text-align:center;font-size:12px;color:var(--sub);padding:2px 0}
-  .cal .ch:nth-child(1){color:#ff8f8f} .cal .ch:nth-child(7){color:#7fb0ff}
-  .cd{min-height:52px;background:var(--card2);border:1px solid transparent;border-radius:7px;padding:3px 4px;font-size:11px;overflow:hidden}
-  .cd[data-act]{cursor:pointer} .cd[data-act]:hover{border-color:#3d4652}
-  .cd.out{opacity:.35} .cd.hol{background:#14171c;color:var(--sub)}
-  .cd.trade{border-color:#2d4f78}
-  .cd.today .dn{background:var(--accent);color:#06121f;border-radius:6px;padding:0 5px;display:inline-block}
+  
+  .cd{min-height:60px;background:var(--card2);border:1px solid #e6eaef;border-radius:7px;padding:3px 4px;font-size:11px;overflow:hidden}
+  .cd[data-act]{cursor:pointer} .cd[data-act]:hover{border-color:#a9b5c2}
+  .cd.out{opacity:.35} .cd.hol{background:#e9ecf0;color:#7d8894}
+  .cd.trade{border-color:#8fb8e4}
+  .cd.today .dn{background:var(--accent);color:#fff;border-radius:6px;padding:0 5px;display:inline-block}
   .cd.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-  .cd.ny{border-color:var(--warn);background:#241c0d}
-  .cd .dn{font-weight:700;font-size:12px}
+  .cd.ny{border-color:var(--warn);background:#fff6df}
+  .cd .dn{font-weight:700;font-size:14px}
   .cd .amt{font-weight:700;color:var(--ink);font-size:12px;margin-top:1px;white-space:nowrap} .cd .amt.done{color:var(--up)}
   .cd .lbl{font-size:10px;color:var(--sub)}
   .cd .ord{font-size:11px;color:var(--warn);margin-top:2px;white-space:nowrap} .cd .ord.done{color:var(--up)}
-  .legend-t{border:1px solid #2d4f78;border-radius:4px;padding:0 4px}
-  .pill{display:block;border-radius:4px;padding:0 3px;font-size:10.5px;line-height:1.5;margin-top:2px;white-space:nowrap;font-weight:600;overflow:hidden}
+  .legend-t{border:1px solid #8fb8e4;border-radius:4px;padding:0 4px}
+  .pill{display:block;border-radius:4px;padding:0 3px;font-size:12.5px;line-height:1.5;margin-top:2px;white-space:nowrap;font-weight:600;overflow:hidden}
   .legend .pill{display:inline-block;margin:0 2px 0 8px}
   .legend{font-size:12px;color:var(--sub);margin:8px 0 4px;line-height:2}
   .pill .pn{margin-left:3px}
   .erow>select{max-width:100%;min-width:0}
   select.acc{font-size:12px;padding:2px 4px;margin-left:6px;color:var(--sub)}
   .openNote>span{color:var(--warn);white-space:nowrap}
-  .ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0}
+  .ecal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0}
   .ecal .eh{text-align:center;font-size:11px;color:var(--sub)}
   .ecal button{min-height:46px;padding:3px 0;line-height:1.25;font-size:14px}
   .ecal button small{display:block;font-size:10px;font-weight:400;min-height:12px}
   .ecal button.now{border-color:var(--up)} .ecal button.cur{border-style:dashed;border-color:var(--warn)}
-  .ecal button.pick{background:var(--accent);color:#06121f;border-color:var(--accent)}
-  .pill.b{background:#0f4a4a;color:#a5efe6}
-  .kpi.tap{cursor:pointer} .kpi.tap:hover{outline:1px solid #3d4652} .kpi.tap{position:relative} .kpi.tap .k{padding-right:26px}
-  .kpi.tap::after{content:"";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:7px;background:#2b3440 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa9ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.5 3.5a2.8 2.8 0 0 1 4 4L7.5 20.5 2.5 21.5l1-5z'/%3E%3Cpath d='M14 6l4 4'/%3E%3C/svg%3E") center/14px no-repeat;pointer-events:none}
-  #sheet:empty{display:none} #sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+  .ecal button.pick{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .pill.b{background:#d7f2ee;color:#0b5a51}
+  .kpi.tap{cursor:pointer} .kpi.tap:hover{outline:1px solid #a9b5c2} .kpi.tap{position:relative} .kpi.tap .k{padding-right:26px}
+  .kpi.tap::after{content:"";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:7px;background:#e6effa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565c0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.5 3.5a2.8 2.8 0 0 1 4 4L7.5 20.5 2.5 21.5l1-5z'/%3E%3Cpath d='M14 6l4 4'/%3E%3C/svg%3E") center/14px no-repeat;pointer-events:none}
+  #sheet:empty{display:none} #sheet{position:fixed;inset:0;z-index:60;background:rgba(20,30,45,.45);display:flex;align-items:flex-end;justify-content:center}
   .sheetbox{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
   @media (max-width:560px){ .nstep{gap:3px} .nstep button.mini{padding:4px 4px;font-size:11px;letter-spacing:-.5px} .nstep input{width:44px!important} table:has(.nstep) :is(td,th){padding-left:2px;padding-right:2px} table:has(.nstep) td{font-size:13px} .nstep input{font-size:15px} }
   .shstack .row{align-items:flex-start} .shstack{display:grid} .shstack>*{grid-area:1/1;min-width:0} .shstack>.ghostm{visibility:hidden;pointer-events:none}
+  .sheetbox{max-height:calc(100% - 10px)} #sheet.kb .sheetbox{padding-bottom:12px}
   @media (min-width:700px){ #sheet{align-items:center} .sheetbox{border-radius:16px} }
-  .pill.t{background:#1b4677;color:#d6e9ff}
-  .pill.o{background:#5a3d0c;color:#ffd58a}
-  .pill.s{background:#3b2c6b;color:#ddd1ff}
-  .pill.done{background:#173d2b;color:#9be8bf}
-  .pill.w{background:#5a1f23;color:#ffc0c0}
-  .cd .hl{font-size:9px;color:var(--sub);margin-left:2px;font-weight:400}
+  .pill.t{background:#d9e9fb;color:#0d4a8f}
+  .pill.o{background:#ffe9bd;color:#7a4b00}
+  .pill.s{background:#e9e2fb;color:#4b2fa0}
+  .pill.done{background:#ddf1df;color:#1f6324}
+  .pill.w{background:#fbdcda;color:#9c1c1c}
+  .cd .hl{font-size:10.5px;color:var(--sub);margin-left:2px;font-weight:400}
   .cd.miss{border-color:var(--down)}
   input[type=color]{width:52px;height:34px;padding:3px;cursor:pointer}
   .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -104,21 +105,26 @@
   .dleg{margin-top:8px;font-size:13px} .dleg>div{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;gap:8px;padding:2px 0} .dleg .muted{text-align:right}
   .donut.wide .dbody{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:22px;align-items:center}
   @media (max-width:560px){ .donuts,.donut.wide .dbody{grid-template-columns:minmax(0,1fr)} }
+  .donuts>div+div{border-left:2px solid #c3ccd6;padding-left:18px}
+  @media (max-width:560px){ .donuts>div+div{border-left:none;padding-left:0;border-top:2px solid #c3ccd6;padding-top:16px} }
   .cd[data-drag]{touch-action:none;cursor:grab} .cd[data-drag] .cin{touch-action:none}
   .cd.drop{outline:2px dashed var(--accent);outline-offset:-2px}
-  .ghost{position:fixed;z-index:99;pointer-events:none;background:var(--accent);color:#06121f;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.flash{animation:flash 1.6s} @keyframes flash{0%,40%{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}}
+  .ghost{position:fixed;z-index:99;pointer-events:none;background:var(--accent);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;box-shadow:0 4px 14px rgba(20,30,45,.3)}
+  .flash{animation:flash 1.6s} @keyframes flash{0%,40%{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}}
   .amtrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .hord{font-size:11px;color:var(--sub);white-space:nowrap;letter-spacing:-.3px}
+  button.linkb{border:none;background:none;padding:2px 0;min-height:30px;font-size:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+  .amtrow.over1{background:#fdecea;margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px}
   .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
   @media (max-width:560px){ .tiles{grid-template-columns:1fr 1fr} }
   .tiles .kpi .v{font-size:17px} .tiles.t5{grid-template-columns:repeat(5,minmax(0,1fr))}
   @media (max-width:640px){ .tiles.t5{grid-template-columns:1fr 1fr} .tiles.t5 .kpi:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center} }
-  .rulebox{background:#141b24;border:1px solid #22456e;border-radius:10px;padding:10px;margin-bottom:10px}
+  .rulebox{background:#eef5ff;border:1px solid #c5dbf5;border-radius:10px;padding:10px;margin-bottom:10px}
 .yenwrap{display:inline-flex;gap:4px;align-items:center}
   .plus{white-space:nowrap;padding:3px 6px}
-  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:2px;background:rgba(15,18,22,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:2px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
   #tabbar button{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:1px;border:none;background:none;color:var(--sub);font-size:11px;padding:4px 2px;border-radius:10px}
-  #tabbar button.on{color:var(--accent);background:#16202c}
+  #tabbar button.on{color:var(--accent);background:#e6effa;font-weight:700}
   #tabbar button span{font-size:10.5px;white-space:nowrap;letter-spacing:-.3px}
   .wrap{padding-bottom:96px !important}
   .fcard{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:var(--card2)}
@@ -129,27 +135,75 @@
   .fcard .fname{flex:1;font-weight:700}
   .fcard .fval{font-size:13px;color:var(--sub)}
   .fcard .handle{touch-action:none;cursor:grab;font-size:20px;line-height:1;color:var(--sub);padding:2px 10px;border-radius:8px;user-select:none}
-  .fcard .handle:active{background:#2a3039;color:var(--ink)}
+  .fcard .handle:active{background:#e0e5eb;color:var(--ink)}
   .fcard.dragging{opacity:.5}
   .fcard.dropb{box-shadow:0 -3px 0 var(--accent)} .fcard.dropa{box-shadow:0 3px 0 var(--accent)}
   .calc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;width:100%;font-size:12px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px}
   .calc label{display:flex;flex-direction:column;gap:2px}
-  .wd{min-width:34px} .wd.on{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:700}
-  .cd.irr{border-color:var(--down);background:#2a1517}
-  .pill.ny{background:#5a3d0c;color:#ffd58a}
-  .pill.t0{background:#1b2533;color:#7f8fa3}
-  .cin{width:100%;font-size:14px;font-weight:700;padding:2px 3px;margin-top:2px;text-align:center;background:#0c0f13;border:1px solid var(--accent)}
+  .wd{min-width:34px} .wd.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+  .cd.irr{border-color:var(--down);background:#fff1f0}
+  .pill.ny{background:#ffe9bd;color:#7a4b00}
+  .pill.t0{background:#eef2f6;color:#5d6976}
+  .chip{display:flex;align-items:center;gap:2px;border-radius:4px;padding:0 3px 0 4px;margin-top:2px;font-size:11.5px;line-height:1.6;font-weight:600;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 17%,#fff);color:var(--ink);white-space:nowrap;overflow:hidden}
+  .chip .cn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+  .chip .pn{flex:none;margin-left:auto}
+  .chip .k{flex:none;font-size:10px;font-weight:700;color:#5b3cc4;margin-right:1px}
+  @media (max-width:520px){ .chip{font-size:11px;padding:0 2px 0 3px;letter-spacing:-.2px} .chip .ck{display:none} .cd{padding:3px 3px} }
+  .chip.done{background:#f1f3f6;color:#7d8894;border-left-color:color-mix(in srgb,var(--c) 40%,#fff);font-weight:500}
+  .chip.skip{background:#f6f7f9;color:#a2abb5;text-decoration:line-through;border-left-style:dashed;font-weight:500}
+  .seg{display:inline-flex;border:1px solid #c9d2dc;border-radius:8px;overflow:hidden;vertical-align:middle}
+  .seg button{border:0;border-radius:0;background:#fff;color:var(--ink);padding:5px 12px;font-size:13px;min-height:0;margin:0;box-shadow:none}
+  .seg button+button{border-left:1px solid #c9d2dc}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:700}
+  .cin{width:100%;font-size:14px;font-weight:700;padding:2px 3px;margin-top:2px;text-align:center;background:#fff;border:1px solid var(--accent)}
   .erow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-  .erow.nyrow{background:#241c0d}
-  @media (max-width:560px){ .pill{font-size:9.5px;padding:0 2px;letter-spacing:-.4px} .pill .pn{margin-left:1px} .cd .pill.done .pn{display:none} .cal{gap:3px} .cd .ow{display:none} .cd{min-height:44px;padding:2px} .cd .lbl{display:none} .cd .amt{font-size:11px;letter-spacing:-.3px} .cd .ord{font-size:10px;letter-spacing:-.4px} }
-  .stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#262c35}
+  .erow.nyrow{background:#fff6df}
+  .stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e8ecf1}
   .stack>i{display:block;height:100%}
   .list-item{display:flex;min-width:0;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .tabs button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
+  .c-out{color:#c62828} .c-in{color:#1565c0}
+  button.m-expense{background:#fdecea;border-color:#eeb4af;color:#c62828;font-weight:600} button.m-income{background:#e6effa;border-color:#a9c8ec;color:#1565c0;font-weight:600}
+  .sheetbox[data-m=expense]{background:#fff6f5;border-top:5px solid #c62828} .sheetbox[data-m=income]{background:#f3f8ff;border-top:5px solid #1565c0}
+  .sheetbox[data-m=expense] button.primary,.tabs button.m-expense.on{background:#c62828;border-color:#c62828;color:#fff}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   textarea{width:100%;min-height:70px;font-size:12px}
   .hide{display:none}
   @media (max-width:560px){ .grid2{grid-template-columns:1fr 1fr} .kpi .v{font-size:17px} .kpi.big .v{font-size:24px} }
+  .sp{white-space:nowrap;font-weight:400} .sp b{font-weight:400} #notices .sp b,.wdr .sp b{color:#d32f2f} .wdr .sp,.wdr .sp b{font-weight:700}
+  .pjrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0f3}
+  .pjrow .pjn{flex:1 1 130px;min-width:0}
+  .pjrow select{min-height:0;padding:4px 2px}
+  .pjwrap{position:relative}
+  #pjTip{position:absolute;pointer-events:none;background:#fff;border:1px solid #c9d2dc;border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:2}
+  #pjTip .r{display:flex;justify-content:space-between;gap:12px}
+  .pfta{width:100%;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.5;min-height:300px}
+  .nacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .nacts .openNote,.row>.openNote{display:contents} .nacts .openNote>span,.row>.openNote>span{order:-1;flex-basis:100%;font-size:13px}
+  .ordl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start}
+  .ordl>div:first-child{grid-row:1/3} .ordl>[data-act=doneDay],.ordl>[data-act=early]{grid-column:2;grid-row:1} .ordl>button{min-width:136px} .ostat{margin-top:2px} button.chg{border-color:var(--accent);color:var(--accent);font-weight:600} .ordl>.ogo{grid-column:2;grid-row:2}
+  .ordl>.openNote{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .oline{padding:12px 0;border-bottom:2px solid #aab4c0} .oline:first-of-type{border-top:2px solid #aab4c0}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:4px 0}
+  .weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 14px;font-size:13px;margin-top:2px} .weeks>div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:2px 0}
+  .kpi .k,button,.tag{word-break:keep-all}
+  /* スマホ（iPhone）：文字と押す所を大きく。入力欄は16px以上にして、押したときに画面が勝手に拡大しないようにする */
+  @media (max-width:640px){
+    .wrap{padding:calc(10px + env(safe-area-inset-top)) 10px 0}
+    .card{padding:12px;border-radius:12px;margin-bottom:10px}
+    .muted{font-size:13px} .small,.row>label{font-size:13px}
+    input,select,textarea{font-size:16px!important;min-height:40px}
+    button{min-height:40px;font-size:15px} button.mini{min-height:36px;font-size:14px;padding:5px 10px} button.plus{padding:5px 8px}
+    .scroll :is(th,td){padding:7px 3px;font-size:13px} .scroll td.l{white-space:normal} th{font-size:12px!important}
+    .nacts button.mini{padding:5px 9px}
+    .kpi .k{font-size:13px} .tag{font-size:12px} .cd input{min-height:0;font-size:16px!important}
+    .ecal button{min-height:50px;font-size:16px} .ecal button small{font-size:11px}
+    .donut text{font-size:12px} .dleg{font-size:14px}
+    select.acc{min-height:34px;font-size:16px!important;margin-left:0;display:block;margin-top:4px}
+    .nstep button.mini{min-height:38px;font-size:12px;padding:4px 5px} .nstep input{font-size:16px!important;min-height:38px;padding:4px!important}
+    #tabbar button{min-height:50px;font-size:20px} #tabbar button span{font-size:11.5px}
+    input[type=color]{min-height:36px}
+  }
 </style>
 </head>
 <body>
@@ -165,12 +219,12 @@
 <script>
 "use strict";
 /* ========== 定数 ========== */
-const PAGE_VERSION = "2026-12-16 22:30";
+const PAGE_VERSION = "2026-12-18 12:50";
 const KEY = "shisan-v1", PKEY = "shisan-prices-v1";
 const LIMIT = { tsumitate: 1200000, growth: 2400000, life: 18000000, lifeGrowth: 12000000 };
 const NISA_LABEL = { tsumitate: "つみたて", growth: "成長", none: "特定口座" };
 const GROUP_LABEL = { core: "コア", sat: "サテライト", other: "その他" };
-const GROUP_COLOR = { core: "#5aa9ff", sat: "#ff7a7a", other: "#b39cff" };
+const GROUP_COLOR = { core: "#1565c0", sat: "#d9534f", other: "#7b5cd6" };
 // S&P500 と NASDAQ は、色を選んでいなければ紫（協会コードか名前で見分ける）
 const FUND_COLOR = [{ code:"03311187", name:"S&P500", c:"#9887ef" }, { code:"89311265", name:"NASDAQ", c:"#8a3fd1" }];
 const hexOk = c => /^#[0-9a-f]{6}$/i.test(c||"") ? c : "";
@@ -180,7 +234,7 @@ const fixedColor = f => { const t = colorRoot(f); return hexOk(t.color) || (FUND
 const colorFollows = (x, f) => { let t = x; for (let i=0; i<30 && t && t.colorOf; i++){ if (t.colorOf===f.id) return true; t = fundById(t.colorOf); } return false; };   // x の色が f をたどっているか（堂々めぐりを防ぐ）
 const fundColor = f => fixedColor(f) || fundColors()[f.id] || GROUP_COLOR[colorRoot(f).group];   // 円グラフと同じ色
 // 色を暗い背景に k の割合で混ぜる（カードの背景・枠に使う）
-const tint = (c, k) => { const base = [0x14,0x17,0x1c], n = parseInt(c.slice(1), 16), rgb = [n>>16, n>>8&255, n&255]; return `rgb(${base.map((b,i) => Math.round(b + (rgb[i]-b)*k)).join(",")})`; };
+const tint = (c, k) => { const base = [255,255,255], n = parseInt(c.slice(1), 16), rgb = [n>>16, n>>8&255, n&255]; return `rgb(${base.map((b,i) => Math.round(b + (rgb[i]-b)*k)).join(",")})`; };
 const ASSET_COLOR = { invest:"#338ced", bank:"#e76624", sec:"#00a888", cash:"#d28e05" };
 const assetColor = k => hexOk((S.colors||{})[k]) || ASSET_COLOR[k];
 // 色を選ぶ欄。own＝自分で選んだ色があるときだけ「戻す」を出す
@@ -265,6 +319,12 @@ function migrate(s){
     }));
     pl.days = days; pl.done = done; pl.byOrder = true; delete pl.weeks;
   });
+  if (!s.tradeFix){   // 前の版は「注文した」を押した日から約定日・受渡日を出していて、あとでまとめて押すと同じ日に集まった。計画の注文日から計算し直す
+    Object.values(s.plans||{}).forEach(pl => Object.entries(pl.done||{}).forEach(([O, ids]) => { if (!Array.isArray(ids)) return;
+      ids.forEach(id => { const t = (s.tx||[]).find(x => x.id===id), f = t && s.funds.find(x => x.id===t.fundId); if (!f || f.kind!=="fund") return;
+        const ap = nextValid(pd(O), f); t.order = O; t.trade = ds(nextValid(addDays(ap,1), f)); t.settle = ds(settleDate(ap, num(f.days)||6, f)); if (t.d > O) t.d = O; }); }));
+    s.tradeFix = 1;
+  }
   return s;
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -417,7 +477,8 @@ function upcomingRecurring(){
 }
 function snapshot(){
   const t = totals(); const ym = ymOf(today());
-  S.snaps[ym] = { total:Math.round(t.total), invest:Math.round(t.invest), cash:Math.round(t.buying+S.cash), cost:Math.round(t.cost) };
+  const fs = {}; S.funds.forEach(f => { const v = valueOf(f); if (v > 0) fs[f.id] = Math.round(v); });
+  S.snaps[ym] = { total:Math.round(t.total), invest:Math.round(t.invest), cash:Math.round(t.buying+S.cash), cost:Math.round(t.cost), fs };
 }
 
 /* ========== 描画 ========== */
@@ -435,10 +496,11 @@ function render(){
   if (fx) info.push(`円相場 1ドル＝${fx.rate.toFixed(2)}円`);
   if (btcPrice()) info.push(`BTC ${man(btcPrice(),0)}円`);
   $("#priceInfo").textContent = info.join("　／　");
-  $("#notices").innerHTML = noticesHtml();
+  $("#notices").innerHTML = noticeNow = noticesHtml();
   $("#tabbar").innerHTML = TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?"on":""}">${TAB_ICON[k]}<span>${l}</span></button>`).join("");
   const body = { home:homeHtml, plan:planHtml, nisa:nisaHtml, set:setHtml }[S.tab]();
   $("#app").innerHTML = body + `<div class="muted" style="font-size:11px;text-align:center;margin-top:16px">ページの版 ${PAGE_VERSION}</div>`;
+  if (sheet && sheet.k==="day" && S.tab==="plan") syncDay(); else if (sheet && sheet.k==="hist") renderHist();
   // マスの入力欄にカーソルを移すのは、マスを押したとき・Enterで進んだときだけ
   const ci = document.querySelector(".cin"); if (ci && focusCin){ ci.focus({ preventScroll:true }); ci.select(); }
   focusCin = false;
@@ -450,27 +512,30 @@ function noticesHtml(){
   // 今日の注文・次の注文・注意日の予告
   const ups = upcomingOrders(), tS = ds(t);
   const itemsTxt = O => dayItems(planOf(O.slice(0,7)), O).map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(O, x.f)}`).join("、");
-  if (lastDone && planOf(lastDone.slice(0,7)).done[lastDone]) out.push(`<div class="notice info">✓ <b>${md(lastDone)} の注文を、注文済みにしました。</b> ${itemsTxt(lastDone)} <button class="mini" data-act="undoDay" data-v="${lastDone}">取り消す</button></div>`);
-  if (earlyOk()) out.push(`<div class="notice info">✓ <b>${md(lastEarly.O)} の注文を ${md(lastEarly.T)} 約定に変え${lastEarly.ids ? "て、注文済みにしました" : "ました"}。</b> ${lastEarly.moves.map(m => `${esc((fundById(m.fid)||{}).name)} ${fmtMan(m.amt)}万`).join("、")} <button class="mini" data-act="earlyUndo">元に戻す</button></div>`);
-  ups.filter(u => u.O < tS).forEach(u => out.push(`<div class="notice red">⚠ <b>注文を忘れていませんか？</b> ${orderSpan(u.O)}：${itemsTxt(u.O)} ${doneBtn(u.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${u.O}">開く</button></div>`));
+  if (lastDone && planOf(lastDone.slice(0,7)).done[lastDone]) out.push(`<div class="notice info">✓ <b>${md(lastDone)} の注文を、注文済みにしました。</b> ${itemsTxt(lastDone)}<div class="nacts"><button class="mini" data-act="undoDay" data-v="${lastDone}">取り消す</button></div></div>`);
+  if (earlyOk()) out.push(`<div class="notice info">✓ <b>${md(lastEarly.O)} の注文を ${md(lastEarly.T)} 約定に変え${lastEarly.ids ? "て、注文済みにしました" : "ました"}。</b> ${lastEarly.moves.map(m => `${esc((fundById(m.fid)||{}).name)} ${fmtMan(m.amt)}万`).join("、")}<div class="nacts"><button class="mini" data-act="earlyUndo">元に戻す</button></div></div>`);
+  ups.filter(u => u.O < tS).forEach(u => out.push(`<div class="notice red ordl"><div>⚠ <b>注文を忘れていませんか？</b><div>${spanH(u.O)}</div><div>${itemsTxt(u.O)}</div>${ordStat(u.O)}</div>${ordBtn(u.O)}<button class="mini ogo" data-act="goday" data-v="${u.O}">開く</button></div>`));
   const todays = ups.filter(u => u.O===tS);
   todays.forEach(u => { const cl = orderCloseAt(u.O), late = now >= cl;
-    out.push(`<div class="notice ${late?"red":"warn"}" style="font-size:15px">${late?`⚠ <b>${clock(cl)}を過ぎました。注文しましたか？</b>`:`🛒 <b>今日${clock(cl)}までに注文</b>（${orderSpan(u.O)}）`}<div style="margin:4px 0">${itemsTxt(u.O)}（計 ${fmtMan(u.amt)}万）</div>${doneBtn(u.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${u.O}">開く</button></div>`); });
+    out.push(`<div class="notice ordl ${late?"red":"warn"}" style="font-size:15px"><div>${late?`⚠ <b>${clock(cl)}を過ぎました。注文しましたか？</b>`:`🛒 <b>今日${clock(cl)}までに注文</b><div class="small">${spanH(u.O)}</div>`}<div style="margin:4px 0">${itemsTxt(u.O)}（計 ${fmtMan(u.amt)}万）</div>${ordStat(u.O)}</div>${ordBtn(u.O)}<button class="mini ogo" data-act="goday" data-v="${u.O}">開く</button></div>`); });
   const nx = ups.find(u => u.O > tS);
-  if (nx && todays.every(u => now >= orderCloseAt(u.O))) out.push(`<div class="notice info">🛒 次の注文：<b>${orderSpan(nx.O)}</b>　${itemsTxt(nx.O)} ${doneBtn(nx.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${nx.O}">開く</button></div>`);
+  if (nx && todays.every(u => now >= orderCloseAt(u.O))){
+    const open = orderOpenAt(nx.O) <= now, n = Math.round((pd(nx.O) - t)/864e5), day = n===1 ? "明日" : n < 7 ? WD[pd(nx.O).getDay()]+"曜" : md(nx.O);   // 注文できる時刻になったら、黄色にして締切を出す
+    out.push(`<div class="notice ordl ${open?"warn":"info"}"><div>🛒 ${open ? `<b>もう注文できます。${day}${clock(orderCloseAt(nx.O))}まで</b>` : "次の注文"}<div>${spanH(nx.O)}</div><div>${itemsTxt(nx.O)}（計 ${fmtMan(nx.amt)}万）</div>${ordStat(nx.O)}</div>${ordBtn(nx.O)}<button class="mini ogo" data-act="goday" data-v="${nx.O}">開く</button></div>`);
+  }
   // 注意日（3営業日先まで）：いつもと違う日の注文・約定がずれる・注文できない
   let lim = new Date(t); for (let k=0; k<3; k++){ lim = addDays(lim,1); while(!isJpBiz(lim)) lim = addDays(lim,1); }
   ups.filter(u => u.O >= tS && u.O <= ds(lim)).forEach(u => {
     const notes = [];
     dayItems(planOf(u.O.slice(0,7)), u.O).forEach(x => {
-      if (!x.can) notes.push(`${esc(x.f.name)} は ${md(u.O)} に注文できません（海外休日）。${orderSpan(ds(prevValid(pd(u.O), x.f)), x.f)} に注文してください`);
+      if (!x.can) notes.push(`${esc(x.f.name)} は ${md(u.O)} に注文できません（海外休日）。${spanH(ds(prevValid(pd(u.O), x.f)), x.f)} に注文してください`);
       else if (u.O !== ds(orderDayFor(ds(x.trade)))) notes.push(`${esc(x.f.name)} は、いつもより早い ${md(u.O)} に注文（${md(ds(x.trade))} 約定）`);
       else if (x.shifted) notes.push(`${esc(x.f.name)} は約定が ${md(ds(x.trade))} にずれます（海外休日）`);
     });
     if (notes.length) out.push(`<div class="notice red">⚠ <b>注意日</b>：${notes.join("<br>")}</div>`);
   });
   // 下落などのルールに当てはまった（外れた）のに、計画にまだ反映していない
-  if (S.tab!=="plan") [ymOf(t), nextYm(ymOf(t))].forEach(m => { const x = ruleState(m); if (x.stale) out.push(`<div class="notice warn">🧭 <b>${+m.slice(5)}月の計画：${x.notes.length ? "ルールに当てはまりました" : "ルールの条件から外れました"}。</b>${x.notes.length ? `<div class="small">${x.notes.join("<br>")}</div>` : " "}<button class="mini primary" data-act="ruleApply">まだ注文していない日に反映</button> <button class="mini" data-act="goplan" data-v="${m}">計画を見る</button></div>`); });
+  if (S.tab!=="plan") [ymOf(t), nextYm(ymOf(t))].forEach(m => { const x = ruleState(m); if (x.stale) out.push(`<div class="notice warn">🧭 <b>${+m.slice(5)}月の計画：${x.notes.length ? "ルールに当てはまりました" : "ルールの条件から外れました"}。</b>${x.notes.length ? `<div class="small">${x.notes.join("<br>")}</div>` : " "}<div class="nacts"><button class="mini primary" data-act="ruleApply">まだ注文していない日に反映</button><button class="mini" data-act="goplan" data-v="${m}">計画を見る</button></div></div>`); });
   if (S.funds.every(f => !f.units && !f.qty) && S.bank===0 && S.sec===0)
     out.push(`<div class="notice info">はじめに：「設定」で、銘柄ごとの評価額と元本、銀行・証券・机の金額を入れてください。</div>`);
   return out.join("");
@@ -505,11 +570,26 @@ function homeHtml(){
 /* ----- 押して入力する欄（銀行・机・買ったもの） ----- */
 let sheet = null;   // { k:"bank"|"cash"|"buy", mode }
 const SHEET_MODES = { bank:[["expense","支出"],["income","入金"],["transfer","証券へ移す"],["check","残高を確かめる"]], cash:[["expense","支出"],["income","入金"],["withdraw","銀行からおろした"]] };
-function openSheet(k, mode){ sheet = { k, mode: mode || (SHEET_MODES[k] ? SHEET_MODES[k][0][0] : "") }; renderSheet(); const a = $("#shAmt"); if (a && k!=="buy") a.focus({ preventScroll:true }); }
+function openSheet(k, mode){ sheet = { k, mode: mode || (SHEET_MODES[k] ? SHEET_MODES[k][0][0] : "") }; renderSheet(); const a = $("#shAmt"); if (a && k!=="buy" && !matchMedia("(pointer:coarse)").matches) a.focus({ preventScroll:true }); fitSheet(); }   // スマホでは、開いただけでキーボードを出さない
 function closeSheet(){ sheet = null; $("#sheet").innerHTML = ""; }
+// iPhoneのキーボードは画面の下にかぶさるので、見えている範囲（visualViewport）に合わせて入力欄を上に出す
+function fitSheet(vv = window.visualViewport){
+  const el = $("#sheet"); if (!el || !vv || vv.scale > 1.05) return;
+  const kb = innerHeight - vv.height > 120;   // キーボードが出ているか
+  el.style.top = vv.offsetTop+"px"; el.style.bottom = "auto"; el.style.height = vv.height+"px"; el.classList.toggle("kb", kb);
+  const box = el.querySelector(".sheetbox"), a = document.activeElement; if (!kb || !box || !box.contains(a)) return;
+  const q = a.getBoundingClientRect(), w = box.getBoundingClientRect();   // 入力中の欄が切れていたら、欄の中だけ動かす
+  if (q.bottom > w.bottom-12) box.scrollTop += q.bottom - w.bottom + 24; else if (q.top < w.top+24) box.scrollTop -= w.top + 48 - q.top;
+}
+if (window.visualViewport) ["resize","scroll"].forEach(e => visualViewport.addEventListener(e, () => fitSheet()));
+document.addEventListener("focusin", e => { if (e.target.closest && e.target.closest("#sheet")) setTimeout(() => fitSheet(), 350); });
 function renderSheet(){
   if (!sheet) return closeSheet();
   if (sheet.k==="early") return renderEarly();
+  if (sheet.k==="day") return syncDay();
+  if (sheet.k==="hist") return renderHist();
+  if (sheet.k==="fit") return renderFit();
+  if (sheet.k==="pftext") return renderPfText();
   const { k, mode } = sheet, bank = esc(S.bankName||"");
   const amt = `<label>金額（円）<span class="yenwrap"><input class="num yen" id="shAmt" inputmode="numeric" style="width:140px"><button class="mini plus" data-act="plus" data-step="100000" tabindex="-1">＋10万</button><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>`;
   const memo = `<label>メモ（なくてもOK）<input id="shMemo" style="width:170px"></label>`;
@@ -517,7 +597,7 @@ function renderSheet(){
   if (k==="buy"){
     title = "買ったものを入力"; now = "";
     const all = upcomingOrders(), can = u => orderOpenAt(u.O) <= new Date(), ups = all.filter(can).concat(all.filter(u => !can(u)).slice(0, 2));   // 注文できる分と、次の2件
-    plan = `<h3 style="margin-top:8px">計画に入れている注文</h3>${ups.map(u => `<div class="list-item" style="flex-wrap:wrap"><div><b>${orderSpan(u.O)}</b>${u.O < ds(today()) ? ' <span class="small down">過ぎています</span>' : ""}<div class="small">${dayItems(planOf(u.O.slice(0,7)), u.O).map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(u.O, x.f)}`).join("、")}（計 ${fmtMan(u.amt)}万）</div></div><div>${doneBtn(u.O, "mini primary", "注文した")} <button class="mini" data-act="goday" data-v="${u.O}">開く</button></div></div>`).join("") || '<div class="muted small">まだ注文していない計画はありません。</div>'}
+    plan = `<h3 style="margin-top:8px">計画に入れている注文</h3>${ups.map(u => `<div class="ordl oline"><div><b>${spanH(u.O)}</b><div class="small">${dayItems(planOf(u.O.slice(0,7)), u.O).map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(u.O, x.f)}`).join("、")}（計 ${fmtMan(u.amt)}万）</div>${new Date() >= orderCloseAt(u.O) ? '<div class="small ostat down">⚠ 締切を過ぎています</div>' : ordStat(u.O, true)}</div>${ordBtn(u.O)}<button class="mini ogo" data-act="goday" data-v="${u.O}">開く</button></div>`).join("") || '<div class="muted small">まだ注文していない計画はありません。</div>'}
       <h3>計画にない買いもの</h3><div class="muted small" style="margin-bottom:6px">スポット購入やビットコインなど、計画に入れていない分だけ入れてください。</div>`;
     const prev = S.funds.some(f => f.id===sheet.fund) ? sheet.fund : (S.funds.find(f => f.inPlan) || S.funds[0]).id;
     body = `<label>銘柄<select id="shFund">${S.funds.map(f => `<option value="${f.id}" ${f.id===prev?"selected":""}>${esc(f.name)}</option>`).join("")}</select></label>${amt}
@@ -539,14 +619,14 @@ function renderSheet(){
   const msgBox = t => `<div id="shMsg" class="small down" role="alert" style="margin-top:8px">${t}</div>`;
   // 支出・入金・移すは、見えない形で重ねて高さをそろえ、保存ボタンを同じ位置にする。残高を確かめるは、その分を数えない
   const hide = h => `<div class="ghostm" aria-hidden="true" inert>${h.replace(/ (id|role|data-act)="[^"]*"/g, "")}</div>`;
-  const modes = (SHEET_MODES[k]||[]).map(x => x[0]), btns = b => `<div class="row" id="shBtns" style="margin-top:10px;min-height:36px">${b}</div>`, saveB = `<button class="primary" data-act="sheetSave">保存</button>`;
+  const modes = (SHEET_MODES[k]||[]).map(x => x[0]), btns = b => `<div class="row" id="shBtns" style="margin-top:10px;min-height:36px">${b}</div>`, saveB = `<button class="primary" data-act="sheetSave">${{ expense:"支出を保存", income:"入金を保存" }[mode] || "保存"}</button>`;
   const full = (m, sample) => m==="check" ? part(m) + msgBox(sample ? `<div>額面と実質残額の差</div>${bankMsg(1, "9,999,999円")}` : "") + btns("")
     : k==="buy" ? part(m) + msgBox("") + btns(saveB)
     : `<div class="shstack"><div>${part(m)}</div>${modes.filter(x => x!=="check").map(x => hide(part(x))).join("")}</div>${btns(saveB)}${msgBox(sample ? "　" : "")}`;
-  $("#sheet").innerHTML = `<div class="sheetbox" role="dialog" aria-modal="true" aria-label="${title}">
+  $("#sheet").innerHTML = `<div class="sheetbox" data-m="${mode}" role="dialog" aria-modal="true" aria-label="${title}">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">${title}</h2><button class="mini" data-act="sheetClose">閉じる</button></div>
     ${now ? `<div class="muted small" style="margin:4px 0 10px">${now}</div>` : ""}${plan}
-    ${SHEET_MODES[k] ? `<div class="tabs">${SHEET_MODES[k].map(([m,l]) => `<button data-act="sheetMode" data-v="${m}" class="${m===mode?"on":""}">${l}</button>`).join("")}</div>` : ""}
+    ${SHEET_MODES[k] ? `<div class="tabs">${SHEET_MODES[k].map(([m,l]) => `<button data-act="sheetMode" data-v="${m}" class="m-${m} ${m===mode?"on":""}">${l}</button>`).join("")}</div>` : ""}
     <div class="shstack"><div>${full(mode)}</div>${modes.map(m => hide(full(m, true))).join("")}</div></div>`;
   syncQty();
 }
@@ -627,7 +707,7 @@ document.addEventListener("keydown", e => {
 
 /* ----- 円グラフ ----- */
 // 色の並びは見分けやすさを検査済み。順番を入れ替えない
-const PIE = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23"], PIE_REST = "#5f6978";
+const PIE = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23"], PIE_REST = "#8793a1";
 function donut(title, items, cls){
   const neg = items.filter(x => x.v < 0), its = items.filter(x => x.v > 0), total = its.reduce((a,x)=>a+x.v,0);
   const head = cls==="wide" ? "" : `<h3 style="text-align:center;margin:0 0 6px">${title}</h3>`;
@@ -683,8 +763,8 @@ function portfolioHtml(){
       <td class="${ind?sign(ind.chg):""}">${ind?pct(ind.chg,2):"-"}</td></tr>`;
   }).join("");
   return `<div class="card">
-    <h2>ポートフォリオ</h2>
-    <div class="donuts">${donut("評価額", items("v"))}${donut("元本", items("c"))}</div>
+    <h2 style="display:flex;align-items:center;gap:8px"><span style="flex:1">ポートフォリオ</span><button class="mini" data-act="pfText">📋 文字にする</button></h2>
+    <div class="donuts">${donut("元本", items("c"))}${donut("評価額", items("v"))}</div>
     ${noCost.length ? `<div class="muted small">元本が入っていない銘柄（${noCost.map(x=>esc(x.f.name)).join("、")}）は、元本の円グラフに出ません。</div>` : ""}
     <div class="muted small" style="margin:10px 0 8px">${["core","sat","other"].map(g=>`${GROUP_LABEL[g]} ${man(byG[g])}（${t.invest>0?(byG[g]/t.invest*100).toFixed(1):0}%）`).join("　")}</div>
     <div class="scroll"><table>
@@ -692,31 +772,43 @@ function portfolioHtml(){
       ${rows || `<tr><td class="l muted" colspan="6">「設定」で評価額を入れると表示されます</td></tr>`}
       <tr><td class="l"><b>計</b></td><td><b>${man(t.invest)}</b></td><td><b>${man(t.cost)}</b></td><td></td><td class="${sign(t.gain)}"><b>${man(t.gain)}</b></td><td></td></tr>
     </table></div>
-    <div class="muted small" style="margin-top:6px">評価額は「口数×基準価額」で計算した目安です。注文後の口数は推定なので、ずれたら「設定」でSBI証券の口数か評価額に直してください。</div>
+    <div class="muted small" style="margin-top:6px">評価額は「口数×基準価額」で計算した目安です。注文後の口数は推定なので、ずれたら「設定」で証券会社の口数か評価額に直してください。</div>
   </div>`;
 }
 
 function trendSvg(){
   const keys = Object.keys(S.snaps).sort().slice(-24);
   if (keys.length < 2) return `<div class="muted">毎月の記録がたまると、ここにグラフが出ます（ページを開くたびに、その月の値を自動で記録します）。</div>`;
-  const W = 760, H = 200, pl = 46, pb = 22, n = keys.length, bw = (W-pl-10)/n;
+  const sm = innerWidth < 640, W = sm ? 370 : 760, H = 200, pl = 46, pb = 22, n = keys.length, bw = (W-pl-10)/n;
   const max = Math.max(...keys.map(k => S.snaps[k].total), 1);
   const y = v => H - pb - (v/max)*(H-pb-10);
   let g = "";
-  for (let i=0;i<=4;i++){ const v = max*i/4; g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#2a3039"/><text x="${pl-6}" y="${y(v)+4}" fill="#8b95a3" font-size="11" text-anchor="end">${Math.round(v/10000)}万</text>`; }
+  for (let i=0;i<=4;i++){ const v = max*i/4; g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e0e5eb"/><text x="${pl-6}" y="${y(v)+4}" fill="#5d6976" font-size="11" text-anchor="end">${Math.round(v/10000)}万</text>`; }
   keys.forEach((k,i) => {
     const s = S.snaps[k], x = pl + i*bw + bw*0.15, w = bw*0.7;
     g += `<rect x="${x}" y="${y(s.invest)}" width="${w}" height="${H-pb-y(s.invest)}" fill="${assetColor("invest")}"><title>${k} 投資 ${man(s.invest)}</title></rect>`;
-    g += `<rect x="${x}" y="${y(s.invest+s.cash)}" width="${w}" height="${y(s.invest)-y(s.invest+s.cash)}" fill="#4a5361"><title>${k} 現金 ${man(s.cash)}</title></rect>`;
-    if (n<=12 || i%2===0) g += `<text x="${x+w/2}" y="${H-6}" fill="#8b95a3" font-size="11" text-anchor="middle">${+k.slice(5)}月</text>`;
+    g += `<rect x="${x}" y="${y(s.invest+s.cash)}" width="${w}" height="${y(s.invest)-y(s.invest+s.cash)}" fill="#aab4c0"><title>${k} 現金 ${man(s.cash)}</title></rect>`;
+    if (n<=(sm?6:12) || i%(sm?4:2)===0) g += `<text x="${x+w/2}" y="${H-6}" fill="#5d6976" font-size="11" text-anchor="middle">${+k.slice(5)}月</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>
-    <div class="muted small"><span class="dot" style="background:${assetColor("invest")}"></span>投資資産　<span class="dot" style="background:#4a5361"></span>現金（口座・机）</div>`;
+    <div class="muted small"><span class="dot" style="background:${assetColor("invest")}"></span>投資資産　<span class="dot" style="background:#aab4c0"></span>現金（口座・机）</div>`;
 }
 
 /* ----- 投資計画（カレンダー） ----- */
 // 計画は「注文日」ごとに持つ。約定日は銘柄ごとに、注文日の次の（海外も開いている）営業日
-let planYm = null, selDay = null, ordOpen = false;   // ordOpen：注文予定の一覧を開いているか
+const folds = {};   // 開いたままにする折りたたみ
+let planYm = null, selDay = null, ordOpen = false;   // ordOpen：注文予定の一覧を開いているか（今は使っていない）
+let calView = localStorage.getItem("shisan-calview")==="o" ? "o" : "t";   // カレンダーを約定日（t）と注文日（o）のどちらで見るか
+// カレンダーのマスに出す銘柄。done＝注文済み、skip＝取り消した積立、tsumi＝積立
+const chipH = (f, amt, st, tsumi) => `<span class="chip ${st||""}" style="--c:${fundColor(f)}" title="${esc(f.name)} ${fmtMan(amt)}万${tsumi?"（積立）":""}">${st==="done"?'<span class="ck">✓</span>':""}${tsumi?'<span class="k">積</span>':""}<span class="cn">${esc(f.name)}</span><span class="pn">${fmtMan(amt)}</span></span>`;
+// 積立の状態。before＝反映を始める前の月
+const tsumiSt = (it, m) => { const st = S.tsumi.done[m+"|"+it.id]; return it.since && m < it.since ? "done" : st==="skip" ? "skip" : st ? "done" : ""; };
+// 注文らんに出す、積立の1行（取り消す／戻す）
+function tsumiLine(it, m){
+  const f = fundById(it.fundId), o = tsumiDate(it, m), key = m+"|"+it.id, st = S.tsumi.done[key], before = it.since && m < it.since, tr = nextValid(addDays(o,1), f);
+  return `<div class="erow"><div><span class="pill s" style="display:inline-block">積</span> 積立 ${esc(f.name)} <b>${man(num(it.amt))}</b><div class="small muted">${md(ds(o))} に自動で注文 → ${md(ds(tr))} 約定・${{card:"カード",point:"ポイント"}[it.pay]||"証券"}で払う</div></div>
+    <div style="white-space:nowrap">${before ? `<span class="muted small">反映を始める前の月</span>` : st==="skip" ? `<span class="muted small">取り消し済み</span> <button class="mini" data-act="redoTsumi" data-v="${key}">戻す</button>` : `${st?'<span class="up small">✓反映済み</span> ':""}<button class="mini" data-act="undoTsumi" data-v="${key}" data-done="${st?1:""}">取り消す</button>`}</div></div>`;
+}
 function nextValid(d, f){ let x = new Date(d); while(!validDay(x, f)) x = addDays(x,1); return x; }          // d を含む
 function prevValid(d, f){ let x = addDays(d,-1); while(!validDay(x, f)) x = addDays(x,-1); return x; }       // d を含まない
 const JPF = { hol:"none" };
@@ -784,19 +876,31 @@ function orderOpenAt(O){
   const its = dayItems(planOf(O.slice(0,7)), O).filter(x => x.can), fs = its.length ? its.map(x => x.f) : [JPF];
   return new Date(Math.max(...fs.map(f => cutAt(prevValid(pd(O), f), f).getTime())));
 }
+// 画面用。改行は「～」の後ろだけにする
+const spanH = (O, f) => orderSpan(O, f).split(" ～ ").map((x,i) => `<span class="sp">${x.replace(/\((.)\)/, "(<b>$1</b>)")}${i?"":" ～"}</span>`).join(" ");
 // 注文を出せる期間「12/17(木)15時 ～ 12/18(金)15時」。f があればその銘柄だけで見る
-const orderSpan = (O, f) => { const a = f ? cutAt(prevValid(pd(O), f), f) : orderOpenAt(O), b = f ? cutAt(pd(O), f) : orderCloseAt(O); return `${md(ds(a))}${clock(a)} ～ ${md(O)}${clock(b)}`; };
+const orderSpan = (O, f) => { const a = f ? cutAt(prevValid(pd(O), f), f) : orderOpenAt(O), b = f ? cutAt(pd(O), f) : orderCloseAt(O); return `${md(ds(a))}${clock(a)} ～ ${a.getMonth()===b.getMonth() ? md(O).replace(/^\d+\//,"") : md(O)}${clock(b)}`; };   // 同じ月なら、後ろの月は書かない
 const openLabel = t => `${md(ds(t))}${clock(t)}から押せます`;
 // 「注文した」ボタン。注文できる時刻になるまで押せない
 function doneBtn(O, cls, text){
   const t = orderOpenAt(O), wait = t > new Date();
   return `<button class="${cls}" data-act="doneDay" data-v="${O}" ${wait?`disabled data-open="${t.getTime()}"`:""}>${text}</button>${wait?` <span class="small openNote"><span>🔒 ${openLabel(t)}</span> <button class="mini" data-act="early" data-v="${O}">📅 約定日を変えて注文</button></span>`:""}`;
 }
+// お知らせと「買ったものを入力」の右上のボタン。まだ注文できないときは「約定日を変える」だけを出し、いつからかは左の説明に書く
+function ordBtn(O){
+  const t = orderOpenAt(O);
+  return t > new Date() ? `<button class="mini chg" data-act="early" data-v="${O}" data-wait="${t.getTime()}">📅 約定日を変える</button>` : `<button class="mini primary" data-act="doneDay" data-v="${O}">注文した</button>`;
+}
+const ordStat = (O, now) => { const t = orderOpenAt(O); return t > new Date() ? `<div class="small ostat" style="color:var(--warn)">🔒 ${md(ds(t))}${clock(t)}から注文できます</div>` : now ? `<div class="small ostat" style="color:var(--up)">● 今すぐ注文できます</div>` : ""; };
 // ページを開いたままでも、時刻になったら押せるようにする
-setInterval(() => document.querySelectorAll("[data-open]").forEach(b => {
+let noticeNow = "";
+setInterval(() => { document.querySelectorAll("[data-open]").forEach(b => {
   if (+b.dataset.open > Date.now()) return;
   b.disabled = false; delete b.dataset.open; const n = b.nextElementSibling; if (n && n.classList.contains("openNote")) n.remove();
-}), 15000);
+});
+  document.querySelectorAll("#sheet [data-wait]").forEach(b => { if (+b.dataset.wait > Date.now()) return; const O = b.dataset.v, q = b.closest(".ordl").querySelector(".ostat"); if (q) q.outerHTML = ordStat(O, true); b.outerHTML = ordBtn(O); });
+  const h = noticesHtml(); if (h!==noticeNow) $("#notices").innerHTML = noticeNow = h;   // 締切や注文できる時刻を過ぎたら、お知らせも変える
+}, 15000);
 // まだ注文していない予定（注文日順）。1週間以内に過ぎたものも入れる
 function upcomingOrders(){
   const out = [], from = ds(addDays(today(),-7));
@@ -961,8 +1065,9 @@ function planHtml(){
     const p = S.plans[m]; if (!p || !p.days) return;
     Object.keys(p.days).forEach(O => dayItems(p, O).forEach(x => {
       const k = x.can ? ds(x.trade) : ds(nextValid(addDays(pd(O),1), JPF)); if (k.slice(0,7)!==ym) return;
-      const g = tradeMap[k] = tradeMap[k] || { amt:0, done:true, orders:[], irr:[], cant:[] };
+      const g = tradeMap[k] = tradeMap[k] || { amt:0, done:true, orders:[], irr:[], cant:[], fs:{} };
       g.amt += x.amt; if (!(p.done||{})[O]) g.done = false;
+      const dn = !!(p.done||{})[O], fk = x.f.id+(dn?"|d":""), fe = g.fs[fk] = g.fs[fk] || { f:x.f, amt:0, done:dn }; fe.amt += x.amt;
       if (!g.orders.includes(O)) g.orders.push(O);
       if (!x.can) g.cant.push(x.f.name);
       else if (O !== ds(orderDayFor(k))) { if (!g.irr.includes(O)) g.irr.push(O); }   // いつもの「前の営業日」と違う注文日
@@ -976,11 +1081,19 @@ function planHtml(){
     [nextYm(ym,-1), ym].forEach(m => {
       const od = tsumiDate(it, m); if (!od || !f) return;
       const k = ds(nextValid(addDays(od,1), f)); if (k.slice(0,7)!==ym) return;
-      const g = tsumiMap[k] = tsumiMap[k] || { amt:0, done:true };
+      const g = tsumiMap[k] = tsumiMap[k] || { amt:0, done:true, its:[] };
       g.amt += num(it.amt)/10000; const st = S.tsumi.done[m+"|"+it.id];
       if (!(it.since && m < it.since) && (!st || st==="skip")) g.done = false;
+      g.its.push({ f, amt:num(it.amt)/10000, st:tsumiSt(it, m) });
     });
   });
+
+  // 注文日で見るとき：その日に注文するもの
+  const ordMap = {};
+  Object.keys(pl.days).forEach(O => { const its = dayItems(pl, O); if (its.length) ordMap[O] = { its, done:!!pl.done[O], cant:its.filter(x => !x.can).map(x => x.f.name) }; });
+  const tsOrd = {};
+  (S.tsumi.items||[]).forEach(it => { const f = fundById(it.fundId), od = f && num(it.amt) ? tsumiDate(it, ym) : null; if (!od) return; (tsOrd[ds(od)] = tsOrd[ds(od)] || []).push({ f, amt:num(it.amt)/10000, st:tsumiSt(it, ym) }); });
+  const ov = calView==="o", odSet = new Set(odates);
 
   // 計画にない買いもの（約定日ごと）
   const buys = S.tx.filter(x => x.t==="buy" && x.manual && (x.trade||x.d).slice(0,7)===ym), buyMap = {};
@@ -990,8 +1103,27 @@ function planHtml(){
   const first = new Date(year, mon-1, 1);
   let d = addDays(first, -first.getDay()), cells = "";
   for (let i=0; i<42; i++, d = addDays(d,1)){
-    if (i>=35 && d.getMonth()!==mon-1) break;
-    const s = ds(d), inM = d.getMonth()===mon-1, dead = deadDay(d) && !tradeMap[s] && !tsumiMap[s] && !buyMap[s], biz = isJpBiz(d) && !dead;   // 予定が入っている日は、直せるように押せるままにする
+    if (i%7===0 && addDays(d,1) > new Date(year, mon, 0)) break;   // 月曜がもう次の月なら終わり
+    if (i===0 && addDays(d,5).getMonth()!==mon-1) { i = 6; d = addDays(d,6); continue; }   // 1日が土曜の月は、平日がない最初の週を出さない
+    if (d.getDay()%6===0) continue;
+    const s = ds(d), inM = d.getMonth()===mon-1;
+    if (ov){   // 注文日で見る
+      const om = inM ? ordMap[s] : null, to = inM ? tsOrd[s] : null, dead = deadDay(d) && !om && !to, biz = isJpBiz(d) && !dead;
+      const usHol = inM && (biz || dead) && (US_HOL.has(s) || US_BANK.has(s));
+      const missO = om && !om.done && orderCloseAt(s) < now;
+      const nyO = om && mon===12 && om.its.some(x => accOf(s, x.f)!=="none" && dl[x.f.id] && d > dl[x.f.id]);
+      const cls = ["cd", inM?"":"out", biz?"":"hol", inM&&biz&&odSet.has(s)?"trade":"", s===tStr?"today":"", !selT&&selDay===s?"sel":"", nyO?"ny":"", missO||(om&&om.cant.length)?"irr":""].join(" ");
+      const canDrag = inM && biz && om && !om.done;
+      cells += `<div class="${cls}" ${inM&&biz?`data-act="selOrd" data-v="${s}"`:""} ${canDrag?`data-drag="${s}" data-kind="o"`:""}>
+      <div class="dn">${d.getDate()}${!biz&&!dead&&inM?'<span class="hl">休</span>':""}${usHol?'<span class="hl" title="米国の休場日">米休</span>':inM&&dead?'<span class="hl" title="英国の休日">英休</span>':""}</div>
+      ${om ? om.its.map(x => chipH(x.f, x.amt, om.done?"done":"")).join("") : ""}
+      ${to ? to.map(x => chipH(x.f, x.amt, x.st, true)).join("") : ""}
+      ${om && om.cant.length ? `<span class="pill w">注文不可</span>` : missO ? `<span class="pill w">過ぎた</span>` : ""}
+      ${nyO ? `<span class="pill ny">来年枠</span>` : ""}
+    </div>`;
+      continue;
+    }
+    const dead = deadDay(d) && !tradeMap[s] && !tsumiMap[s] && !buyMap[s], biz = isJpBiz(d) && !dead;   // 予定が入っている日は、直せるように押せるままにする
     const isT = inM && biz && S.tradeDays.includes(d.getDay());
     const tr = inM ? tradeMap[s] : null, ts = inM ? tsumiMap[s] : null;
     const miss = tr && !tr.done && tr.orders.some(O => { const p = planOf(O.slice(0,7)); return !p.done[O] && orderCloseAt(O) < now; });
@@ -1004,39 +1136,38 @@ function planHtml(){
     cells += `<div class="${cls}" ${inM&&biz?`data-act="selTrade" data-v="${s}"`:""} ${canDrag?`data-drag="${tr?tr.orders[0]:""}" data-kind="t" data-tr="${s}"`:""}>
       <div class="dn">${d.getDate()}${!biz&&!dead&&inM&&d.getDay()%6!==0?'<span class="hl">休</span>':""}${usHol?'<span class="hl" title="米国の休場日">米休</span>':inM&&dead?'<span class="hl" title="英国の休日">英休</span>':""}</div>
       ${calEdit===s && !(tr && tr.done) ? `<input class="cin" data-act="cval" data-t="${s}" value="${tradeAmt(s).a?fmtMan(tradeAmt(s).a):""}" inputmode="decimal" enterkeyhint="next">`
-        : tr ? `<span class="pill ${tr.done?"done":"t"}">${tr.done?"✓":""}約<span class="pn">${fmtMan(tr.amt)}</span></span>` : ""}
-      ${ts ? `<span class="pill ${ts.done?"done":"s"}">${ts.done?"✓":""}積<span class="pn">${fmtMan(ts.amt)}</span></span>` : ""}
+        : tr ? Object.values(tr.fs).map(x => chipH(x.f, x.amt, x.done?"done":"")).join("") : ""}
+      ${ts ? ts.its.map(x => chipH(x.f, x.amt, x.st, true)).join("") : ""}
       ${inM && buyMap[s] ? `<span class="pill b">買<span class="pn">${fmtMan(Math.round(buyMap[s]*10)/10)}</span></span>` : ""}
       ${tr && tr.cant.length ? `<span class="pill w">注文不可</span>` : tr && tr.irr.length ? `<span class="pill w">注${md(tr.irr[0]).replace(/\(.\)/,"")}</span>` : ""}
       ${nextYear ? `<span class="pill ny">来年枠</span>` : ""}
     </div>`;
   }
-  const head = "日月火水木金土".split("").map(w => `<div class="ch">${w}</div>`).join("");
+  const head = "月火水木金".split("").map(w => `<div class="ch">${w}</div>`).join("");
 
   // 選んだ日の注文
   let editor = `<div class="muted">日付を選んでください。</div>`;
   if (selDay){
     const O = selDay, od = pd(O), opl = planOf(O.slice(0,7)), done = opl.done[O], cur = opl.days[O] || {};
-    const rows = funds.map(f => {
+    const gp = gapsOf(O.slice(0,7)), rows = funds.map(f => {
       const v = num(cur[f.id]), ft = fundTrade(f, O);
       const ny = mon===12 && accOf(O, f)!=="none" && dl[f.id] && od > dl[f.id];
       const note = !ft.can ? `<div class="small" style="color:var(--down)">✕ この日は海外休日のため注文できません</div>`
         : `<div class="small ${ft.shifted?"":"muted"}" ${ft.shifted?'style="color:var(--warn)"':""}>→ ${md(ds(ft.trade))} 約定${ft.shifted?"（海外休日でずれます）":""}</div>`;
       return `<div class="erow ${ny?"nyrow":""}"><div><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)}${accSelect(O, f, done||!ft.can)}${ny?'<span class="tag" style="color:var(--warn)">来年の枠</span>':""}${note}</div>
-        <div style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dcell" data-t="${O}" data-f="${f.id}" value="${yv(v*10000)}" ${done||!ft.can?"disabled":""} style="width:100px"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button><button class="mini" data-act="zero" tabindex="-1" ${done||!ft.can?"disabled":""}>0</button></span> 円</div></div>`;
+        <div style="white-space:nowrap"><span class="yenwrap"><button class="mini plus" data-act="plus" data-step="-10000" tabindex="-1" ${done||!ft.can?"disabled":""}>−1万</button><input class="num yen" inputmode="numeric" data-act="dcell" data-t="${O}" data-f="${f.id}" value="${yv(v*10000)}" ${done||!ft.can?"disabled":""} style="width:92px"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button><button class="mini" data-act="zero" tabindex="-1" ${done||!ft.can?"disabled":""}>0</button></span></div><div data-live="g-${f.id}" style="flex-basis:100%">${gapTag(gp[f.id]||0, f.id, O.slice(0,7), "今月 ")}</div></div>`;
     }).join("");
     const idx = odates.indexOf(O), total = dayTotal(opl,O);
     const missed = total && !done && orderCloseAt(O) < now;
     editor = `
-      <div class="row" style="justify-content:space-between">
-        <div><b style="font-size:16px">${orderSpan(O)} に注文</b><div class="muted small">${[...new Set(funds.filter(f=>num(cur[f.id])).map(f=>{ const ft = fundTrade(f,O); return ft.can ? md(ds(ft.trade)) : null; }).filter(Boolean))].map(x=>`→ ${x} 約定`).join("　") || `→ ${md(ds(nextValid(addDays(od,1), JPF)))} 約定`}${isJpBiz(od)?"":"（休みの日です）"}</div></div>
-        <div><button class="mini" data-act="selStep" data-v="-1" ${idx<=0?"disabled":""}>◀ 前の注文日</button> <button class="mini" data-act="selStep" data-v="1" ${idx<0||idx>=odates.length-1?"disabled":""}>次の注文日 ▶</button></div>
-      </div>
+      ${dayBar("selStep", idx<=0, idx<0||idx>=odates.length-1)}
+        <div><b class="wdr" style="font-size:17px">${spanH(O)} に注文</b><div class="muted small">${[...new Set(funds.filter(f=>num(cur[f.id])).map(f=>{ const ft = fundTrade(f,O); return ft.can ? md(ds(ft.trade)) : null; }).filter(Boolean))].map(x=>`→ ${x} 約定`).join("　") || `→ ${md(ds(nextValid(addDays(od,1), JPF)))} 約定`}${isJpBiz(od)?"":"（休みの日です）"}</div></div>
+      ${(S.tsumi.items||[]).filter(it => { const o = num(it.amt) && fundById(it.fundId) ? tsumiDate(it, O.slice(0,7)) : null; return o && ds(o)===O; }).map(it => tsumiLine(it, O.slice(0,7))).join("")}
       <div style="margin-top:6px">${rows || `<div class="muted">下の「計画の設定」で「計画に使う」銘柄を選んでください</div>`}
         ${addFundRow()}
-        <div class="erow"><b>この日の注文額</b><b style="font-size:17px">${yen(total*10000)}</b></div>
-        <div class="erow"><span class="small">うちポイントで払う額（円）<br><span class="muted">この分は証券の買付余力から引きません</span></span><span style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dpts" data-t="${O}" value="${yv(num((opl.points||{})[O])||"")}" ${done?"disabled":""} style="width:90px"><button class="mini plus" data-act="plus" data-step="10" tabindex="-1">＋10</button></span> 円</span></div></div>
-      <div class="row" style="margin-top:8px">
+        <div class="erow"><b>この日の注文額</b><b style="font-size:17px" data-live="t">${yen(total*10000)}</b></div>
+        <div class="erow"><span class="small">うちポイントで払う額（円）<br><span class="muted">この分は証券の買付余力から引きません</span></span><span style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dpts" data-t="${O}" value="${yv(num((opl.points||{})[O])||"")}" ${done?"disabled":""} style="width:90px"><button class="mini plus" data-act="plus" data-step="10" tabindex="-1">＋10</button></span></span></div></div>
+      <div class="row" style="margin-top:8px" data-live="a">
         ${done ? `<span class="up">✓ 注文済み</span> <button class="mini" data-act="undoDay" data-v="${O}">取り消す</button>` : `${total ? doneBtn(O, "primary", "注文した") : `<button class="primary" disabled>注文した</button>`}
         ${total?`<span class="muted small">別の日に移す</span><input type="date" id="moveTo" value="${O}"><button class="mini" data-act="moveDay" data-v="${O}">移す</button>`:""}`}
       </div>
@@ -1045,45 +1176,38 @@ function planHtml(){
 
   // 約定日を選んでいるときは、その約定日の分だけの欄にする
   if (selT){
-    const T = selT, parts = tradeParts(T).filter(x => x.f.inPlan || x.v);
+    const T = selT, parts = tradeParts(T).filter(x => x.f.inPlan || x.v), os = [...new Set(parts.filter(x => x.onT).map(x => x.O))].sort(), one = os.length===1 && parts.every(x => x.onT), hs = O => dayTotal(planOf(O.slice(0,7)), O) ? spanH(O) : spanH(O, parts.find(x => x.onT && x.O===O).f);   // one：どの銘柄も同じ日に注文する
+    const ts = (S.tsumi.items||[]).flatMap(it => [nextYm(T.slice(0,7),-1), T.slice(0,7)].map(m => { const f = fundById(it.fundId), o = f && num(it.amt) ? tsumiDate(it, m) : null; return o && ds(nextValid(addDays(o,1), f))===T ? tsumiLine(it, m) : ""; })).join("");
+    const gm = {}; parts.forEach(x => { const m = x.O.slice(0,7); gm[m] = gm[m] || gapsOf(m); });
     const rows = parts.map(x => {
       const early = x.onT && x.O !== ds(orderDayFor(T));
       const ny = mon===12 && accOf(x.O, x.f)!=="none" && dl[x.f.id] && pd(x.O) > dl[x.f.id];
-      const note = x.onT ? `<div class="small ${early?"":"muted"}" ${early?'style="color:var(--warn)"':""}>注文 ${orderSpan(x.O, x.f)}${early?"（海外休日があるので早め）":""}</div>`
+      const note = x.onT && one ? "" : x.onT ? `<div class="small ${early?"":"muted"}" ${early?'style="color:var(--warn)"':""}>注文 ${spanH(x.O, x.f)}${early?"（海外休日があるので早め）":""}</div>`
         : `<div class="small" style="color:var(--down)">この日は約定しません（海外休日。${x.ft.can?md(ds(x.ft.trade)):"別の日"}になります）</div>`;
       return `<div class="erow ${ny?"nyrow":""}"><div><span class="dot" style="background:${fundColor(x.f)}"></span>${esc(x.f.name)}${accSelect(x.O, x.f, x.done||!x.onT)}${ny?'<span class="tag" style="color:var(--warn)">来年の枠</span>':""}${note}</div>
-        <div style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="tcell" data-t="${T}" data-f="${x.f.id}" value="${yv(x.v*10000)}" ${x.done||!x.onT?"disabled":""} style="width:100px"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button><button class="mini" data-act="zero" tabindex="-1" ${x.done||!x.onT?"disabled":""}>0</button></span> 円</div></div>`;
+        <div style="white-space:nowrap"><span class="yenwrap"><button class="mini plus" data-act="plus" data-step="-10000" tabindex="-1" ${x.done||!x.onT?"disabled":""}>−1万</button><input class="num yen" inputmode="numeric" data-act="tcell" data-t="${T}" data-f="${x.f.id}" value="${yv(x.v*10000)}" ${x.done||!x.onT?"disabled":""} style="width:92px"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button><button class="mini" data-act="zero" tabindex="-1" ${x.done||!x.onT?"disabled":""}>0</button></span></div><div data-live="g-${x.f.id}" style="flex-basis:100%">${gapTag((gm[x.O.slice(0,7)]||{})[x.f.id]||0, x.f.id, x.O.slice(0,7), "今月 ")}</div></div>`;
     }).join("");
     const total = parts.reduce((a,x)=>a+x.v,0);
-    const orders = [...new Set(parts.filter(x => x.v).map(x => x.O))].sort();
+    const withAmt = [...new Set(parts.filter(x => x.v).map(x => x.O))].sort(), orders = withAmt.length ? withAmt : os.slice(0,1);   // 金額がまだなくても、注文の欄は出しておく
     const moveCtl = total && !orders.every(O => planOf(O.slice(0,7)).done[O]) ? `<span class="muted small">別の日に移す</span><input type="date" id="moveToT" value="${T}"><button class="mini" data-act="moveT" data-v="${T}">移す</button>` : "";
     const ordBlocks = orders.map((O, oi) => { const p = planOf(O.slice(0,7)), done = p.done[O], others = dayItems(p,O).filter(x => !(x.can && ds(x.trade)===T));
       const missed = !done && orderCloseAt(O) < now;
-      return `<div class="erow"><span class="small">うちポイントで払う額（円）<br><span class="muted">${md(O)}の注文。この分は証券の買付余力から引きません</span></span><span style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dpts" data-t="${O}" value="${yv(num((p.points||{})[O])||"")}" ${done?"disabled":""} style="width:90px"><button class="mini plus" data-act="plus" data-step="10" tabindex="-1">＋10</button></span> 円</span></div>
-        <div class="row" style="margin-top:8px">${done ? `<span class="up">✓ ${md(O)}の注文は注文済み</span> <button class="mini" data-act="undoDay" data-v="${O}">取り消す</button>` : `${doneBtn(O, "primary", `注文した（${md(O)}の注文）`)}`}${oi===orders.length-1 ? moveCtl : ""}</div>
+      return `<div class="erow"><span class="small">うちポイントで払う額（円）<br><span class="muted">${md(O)}の注文。この分は証券の買付余力から引きません</span></span><span style="white-space:nowrap"><span class="yenwrap"><input class="num yen" inputmode="numeric" data-act="dpts" data-t="${O}" value="${yv(num((p.points||{})[O])||"")}" ${done?"disabled":""} style="width:90px"><button class="mini plus" data-act="plus" data-step="10" tabindex="-1">＋10</button></span></span></div>
+        <div class="row" style="margin-top:8px" data-live="a${oi}">${done ? `<span class="up">✓ ${md(O)}の注文は注文済み</span> <button class="mini" data-act="undoDay" data-v="${O}">取り消す</button>` : withAmt.length ? doneBtn(O, "primary", orders.length>1 ? `注文した（${md(O)}の注文）` : "注文した") : `<button class="primary" disabled>注文した</button>`}${oi===orders.length-1 ? moveCtl : ""}</div>
         ${others.length && !done ? `<div class="muted small">※ ${md(O)}の注文には、ほかの約定日の分（${others.map(x=>`${esc(x.f.name)} ${md(ds(x.can?x.trade:pd(O)))}`).join("、")}）も入っています。押すと一緒に注文済みになります。</div>` : ""}
         ${missed?`<div class="notice red small" style="margin-top:8px;margin-bottom:0">注文日を過ぎています。注文していれば「注文した」を、忘れていたらカレンダーでドラッグするか、「別の日に移す」で移してください。</div>`:""}`; }).join("");
     editor = `
-      <div class="row" style="justify-content:space-between"><div><b style="font-size:16px">${md(T)} 約定の分</b><div class="muted small">銘柄ごとの注文日は、各行に出ています</div></div>
-        <div><button class="mini" data-act="tStep" data-v="-1">◀ 前の約定日</button> <button class="mini" data-act="tStep" data-v="1">次の約定日 ▶</button></div></div>
+      ${dayBar("tStep", false, false)}
+      ${one ? `<b class="wdr" style="font-size:17px">${hs(os[0])} に注文</b>` : os.map(O => `<div><b class="wdr" style="font-size:17px">${hs(O)} に注文</b> <span class="small">${parts.filter(x => x.onT && x.O===O).map(x => esc(x.f.name)).join("、")}</span></div>`).join("")}
+      <div class="muted small">→ ${md(T)} 約定${!one ? "（海外の休みがあるので、銘柄で注文日が違います）" : os[0]!==ds(orderDayFor(T)) ? '<span style="color:var(--warn)">（海外の休みがあるので、いつもより早い注文です）</span>' : ""}</div>${ts}
       <div style="margin-top:6px">${rows || `<div class="muted">下の「計画の設定」で「計画に使う」銘柄を選んでください</div>`}
         ${addFundRow()}
-        <div class="erow"><b>この日の約定額</b><b style="font-size:17px">${yen(total*10000)}</b></div></div>
+        <div class="erow"><b>この日の約定額</b><b style="font-size:17px" data-live="t">${yen(total*10000)}</b></div></div>
       ${ordBlocks}
-      ${!orders.length && moveCtl ? `<div class="row" style="margin-top:8px">${moveCtl}</div>` : ""}`;
+`;
   }
+  edHtml = editor;
 
-  // 今月の注文予定（一覧）
-  const list = Object.keys(pl.days).filter(O => dayTotal(pl,O)>0).sort().map(O => {
-    const its = dayItems(pl, O), warn = its.some(x => !x.can || x.shifted);
-    const items = its.map(x => `${esc(x.f.name)} ${x.amt}万${accNote(O, x.f)}<span class="${x.can&&!x.shifted?"muted":""}" ${!x.can?'style="color:var(--down)"':x.shifted?'style="color:var(--warn)"':""}>（${x.can?`${md(ds(x.trade))}約定`:"注文できない日"}）</span>`).join("、");
-    return `<div class="list-item"><div><b>${md(O)} 注文</b> <span class="muted small">${orderSpan(O)}</span>${warn?' <span class="small" style="color:var(--warn)">⚠注意</span>':""}<div class="small">${items}</div></div><div style="white-space:nowrap">${pl.done[O]?'<span class="up small">注文済み</span>':`<b>${dayTotal(pl,O).toFixed(1)}万</b>`}</div></div>`;
-  }).join("");
-  const tsumiList = (S.tsumi.items||[]).filter(it => num(it.amt)).map(it => {
-    const f = fundById(it.fundId), od = tsumiDate(it, ym), key = ym+"|"+it.id, st = S.tsumi.done[key], before = it.since && ym < it.since;
-    return `<div class="list-item"><div><b>${od?md(ds(od)):"-"} 積立</b> ${esc(f?f.name:"?")} <span class="small muted">${{card:"カード",point:"ポイント"}[it.pay]||"証券"}</span></div>
-      <div style="text-align:right;min-width:0">${man(num(it.amt))} ${before ? `<span class="muted small">反映開始前（評価額に入っている前提）</span>` : st && st!=="skip" ? `<span class="up small">反映済み</span> <button class="mini" data-act="undoTsumi" data-v="${key}">取り消す</button>` : st==="skip" ? `<span class="muted small">取り消し済み</span> <button class="mini" data-act="redoTsumi" data-v="${key}">戻す</button>` : `<span class="muted small">自動で反映</span>`}</div></div>`;
-  }).join("");
   const tsumiSum = (S.tsumi.items||[]).reduce((a,it)=>a+num(it.amt),0);
   const tsumiInfo = (S.tsumi.items||[]).length ? (S.tsumi.items||[]).map(it => {
     const f = fundById(it.fundId);
@@ -1095,7 +1219,8 @@ function planHtml(){
 
   const sumAll = Object.keys(pl.days).reduce((a,O)=>a+dayTotal(pl,O),0);
   const rule = ruleState(ym), rule1 = ruleAllocation(funds, ym), al = rule1.alloc, amts = fitFloor(amtsOf(ym), floorsOf(ym), funds), od1 = orderedIn(ym);
-  const ordO = Object.keys(pl.days).filter(O => dayTotal(pl,O) > 0), ordN = { all:ordO.length, left:ordO.filter(O => !pl.done[O]).length };
+  const lowSum = r1(funds.reduce((a,f) => a + ((od1[f.id]||{}).plan||0), 0));   // 注文済みの合計。ここより下げられない
+  const wait1 = {}; Object.keys(pl.days).forEach(O => { if (!pl.done[O]) Object.entries(pl.days[O]).forEach(([id,v]) => wait1[id] = r1((wait1[id]||0) + num(v))); });   // カレンダーに入っている、まだ注文していない額
   const baseSum = r1(funds.reduce((a,f)=>a+num(amts[f.id]),0)), odOther = Object.entries(od1).filter(([id]) => !funds.some(f => f.id===id)).map(([id,o]) => `${esc((fundById(id)||{}).name||"?")} ${fmtMan(o.plan+o.tsumi+o.other)}万`);
   const wl = weekLoads(ym), weeks = [...new Set(Array.from({ length:new Date(year, mon, 0).getDate() }, (_,i) => weekOf(`${ym}-${pad(i+1)}`)))];
   const goal = r1(funds.reduce((a,f)=>a+num(al[f.id]),0)), rest = r1(goal - sumAll), canPut = odates.some(O => openDay(pl, O));
@@ -1110,7 +1235,10 @@ function planHtml(){
       <td class="${sign(r.dd)}">${pct(r.dd)}</td></tr>`;
   }).join("");
   const nu = nisaUsed(year);
-  const decNote = mon===12 ? `<div class="notice red small"><b>12月：今年のNISA枠で買えるのは、次の日の締切までです。</b><br>${funds.filter(f=>f.nisa!=="none"&&dl[f.id]).map(f=>`${esc(f.name)}：<b>${md(ds(dl[f.id]))}${clock(cutAt(dl[f.id], f))}</b>まで`).join("　")}<br>これより後に注文すると<b>来年の枠</b>になります（受渡日で判定）。来年の枠になる約定日には「来年枠」と出します。</div>` : "";
+  // 12月の注意書き。ふだんは、いちばん早い締切だけの1行にしておく
+  const nf = funds.filter(f => f.nisa!=="none" && dl[f.id]).map(f => ({ f, t:cutAt(dl[f.id], f) })).sort((a,b) => a.t-b.t), n1 = nf.find(x => x.t > now), dTxt = t => md(ds(t)) + clock(t);
+  const decNote = mon===12 && nf.length ? `<details id="fNisa" ${folds.fNisa?"open":""} style="margin-bottom:8px"><summary>${n1 ? `${year===t.getFullYear()?"今年":year+"年"}のNISA枠：${nf.every(x => +x.t===+n1.t) ? "" : esc(n1.f.name)+"は "}${dTxt(n1.t)}まで` : `${year}年のNISA枠の注文は締め切りました`}</summary>
+    <div class="notice red small" style="margin-top:4px"><b>${year}年のNISA枠で買えるのは、次の日の締切までです。</b><div class="kv">${nf.map(x => `<span>${esc(x.f.name)}</span><b>${dTxt(x.t)}まで${x.t > now ? "" : "（過ぎました）"}</b>`).join("")}</div>これより後に注文すると<b>来年の枠</b>になります（受渡日で判定）。来年の枠になる約定日には「来年枠」と出します。</div></details>` : "";
 
   return `
   <div class="card">
@@ -1124,51 +1252,48 @@ function planHtml(){
       <div class="kpi"><div class="k">1回の単位</div><select data-act="unit" style="margin-top:2px" aria-label="1回の単位">${UNITS.map(([k,l]) => `<option value="${k}" ${unitOf()===k?"selected":""}>${l}</option>`).join("")}</select></div>
     </div>
     <div class="kpi" style="padding:12px;margin-bottom:10px">
-      <div class="amtrow" style="border-bottom:2px solid #5a6676;padding-bottom:10px;margin-bottom:4px"><b>今月の追加投資額<span class="small">(積立を除く)</span></b>
-        <span style="white-space:nowrap"><span class="yenwrap"><input class="num" style="width:74px;font-weight:700" inputmode="decimal" data-act="planTotal" value="${baseSum}" aria-label="今月の追加投資の合計（万）"><button class="mini plus" data-act="plus" data-step="${unitOf()}" tabindex="-1">＋${unitOf()}</button></span> 万</span></div>
-      ${funds.map(f => { const o = od1[f.id] || { plan:0, tsumi:0, other:0 }, u = unitOf(f, rule1.units), left = r1(num(al[f.id]) - o.plan); return `<div class="amtrow"><div><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)}${num(al[f.id])!==num(amts[f.id]) ? ` <span class="small" style="color:var(--warn)">ルールで ${fmtMan(num(al[f.id]))}万</span>` : ""}
-        <div class="small muted">注文済み <b class="${o.plan?"up":""}">${fmtMan(o.plan)}万</b>${num(al[f.id]) || o.plan ? ` ／ 残り ${fmtMan(Math.max(0, left))}万` : ""}${o.tsumi ? `<br>積立 ${fmtMan(o.tsumi)}万 注文済み` : ""}${o.other ? `<br>計画外 ${fmtMan(o.other)}万` : ""}</div></div>
-        <span style="white-space:nowrap"><span class="yenwrap"><input class="num" style="width:74px" inputmode="decimal" data-act="planAmt" data-f="${f.id}" value="${num(amts[f.id])||0}" aria-label="${esc(f.name)}の今月の金額（万）"><button class="mini plus" data-act="plus" data-step="${u}" tabindex="-1">＋${u}</button></span> 万</span></div>`; }).join("")}
+      <div class="amtrow" style="border-bottom:2px solid #8793a1;padding-bottom:10px;margin-bottom:4px"><b>今月の追加投資額<span class="small">(積立を除く)</span></b>
+        <span style="white-space:nowrap"><span class="yenwrap"><button class="mini plus" data-act="plus" data-step="${-unitOf()}" tabindex="-1" ${baseSum<=lowSum?"disabled":""}>−${unitOf()}</button><input class="num" style="width:66px;font-weight:700" inputmode="decimal" data-act="planTotal" value="${baseSum}" aria-label="今月の追加投資の合計（万）"><button class="mini plus" data-act="plus" data-step="${unitOf()}" tabindex="-1">＋${unitOf()}</button></span> 万</span></div>
+      ${funds.map(f => { const o = od1[f.id] || { plan:0, tsumi:0, other:0 }, u = unitOf(f, rule1.units), pn = wait1[f.id]||0, gap = r1(num(al[f.id]) - o.plan - pn); return `<div class="amtrow ${gap<0?"over1":""}"><div><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)}${num(al[f.id])!==num(amts[f.id]) ? ` <span class="small" style="color:var(--warn)">ルールで ${fmtMan(num(al[f.id]))}万</span>` : ""}
+        <div class="small muted">${o.plan||o.tsumi||o.other ? `<button class="linkb" data-act="ordHist" data-v="${f.id}">注文済み <b class="up">${fmtMan(o.plan)}万</b> ›</button>` : "注文済み <b>0万</b>"} <span style="white-space:nowrap">／ 予定 <b style="${pn?"color:var(--accent)":""}">${fmtMan(pn)}万</b></span>${o.tsumi ? `<br>積立 ${fmtMan(o.tsumi)}万 注文済み` : ""}${o.other ? `<br>計画外 ${fmtMan(o.other)}万` : ""}</div>${gapTag(gap, f.id, ym, "")}</div>
+        <span style="white-space:nowrap"><span class="yenwrap"><button class="mini plus" data-act="plus" data-step="${-u}" tabindex="-1" ${num(amts[f.id])<=o.plan?"disabled":""}>−${u}</button><input class="num" style="width:66px" inputmode="decimal" data-act="planAmt" data-f="${f.id}" value="${num(amts[f.id])||0}" aria-label="${esc(f.name)}の今月の金額（万）"><button class="mini plus" data-act="plus" data-step="${u}" tabindex="-1">＋${u}</button></span> 万</span></div>`; }).join("")}
       ${odOther.length ? `<div class="small muted" style="padding:6px 0">ほかに注文済み：${odOther.join("、")}</div>` : ""}
       ${addFundRow()}
       <div class="row" style="justify-content:space-between;margin:8px 0 6px"><span class="small">カレンダーに入れた額 <b>${fmtMan(sumAll)}万</b> ／ ${fmtMan(goal)}万${goal!==baseSum ? "（ルール込み）" : ""}</span>
-        <span class="small ${rest<0?"down":rest?"":"up"}" ${rest>0?'style="color:var(--warn)"':""}>${rest>0 ? `あと ${fmtMan(rest)}万 振り分けていません` : rest<0 ? `${fmtMan(-rest)}万 多く入っています` : goal ? "✓ 全部振り分け済み" : ""}</span></div>
+        <span class="small ${rest<0?"down":rest?"":"up"}" ${rest>0?'style="color:var(--warn)"':""}>${rest>0 ? `あと ${fmtMan(rest)}万 振り分けていません` : rest<0 ? `${fmtMan(-rest)}万 多く入っています` : !goal ? "" : funds.some(f => Math.abs(r1(num(al[f.id]) - ((od1[f.id]||{}).plan||0) - (wait1[f.id]||0))) > 0.001) ? "合計は合っています。内訳がちがいます" : "✓ 全部振り分け済み"}</span></div>
       <div class="bar ${rest<0?"over":""}"><i style="width:${goal ? Math.min(100, sumAll/goal*100) : 0}%"></i></div>
       <div class="row" style="margin-top:10px">${canPut ? `<button class="${rest?"primary":""}" data-act="planRule">カレンダーに振り分ける</button><button data-act="planCopy">先月の計画をコピー</button>` : ""}<button class="danger" data-act="planClear">空にする</button></div>
       ${canPut ? `<div class="muted small" style="margin-top:6px">振り分けは、積立と前後の月も入れて、週ごとの合計と、約定の間隔がなるべく同じになるように入れます</div>` : ""}
     </div>
     ${rule.notes.length || rule.stale ? `<div class="rulebox"><b>🧭 ${rule.notes.length ? "当てはまっているルール" : "ルールの条件から外れました"}</b>${rule.notes.length ? `<div class="small">${rule.notes.join("<br>")}</div>` : ""}${rule.stale ? `<div><button class="mini primary" style="margin-top:6px" data-act="ruleApply">まだ注文していない日に反映</button></div>` : ""}</div>` : ""}
     <div class="row" style="margin:2px 0 6px"><span class="muted small">約定させたい曜日</span>${[1,2,3,4,5].map(d => `<button class="mini wd ${S.tradeDays.includes(d)?"on":""}" data-act="wday" data-v="${d}">${WD[d]}</button>`).join("")}</div>
+    <div class="row" style="margin:4px 0 6px;justify-content:space-between"><span class="seg" role="group" aria-label="カレンダーの見方"><button class="${ov?"":"on"}" data-act="calView" data-v="t">約定日で見る</button><button class="${ov?"on":""}" data-act="calView" data-v="o">注文日で見る</button></span>
+      <span style="white-space:nowrap"><button class="mini" data-act="planMove" data-v="-1" aria-label="前の月">◀</button> <b>${mon}月</b> <button class="mini" data-act="planMove" data-v="1" aria-label="次の月">▶</button></span></div>
     <div class="cal">${head}${cells}</div>
-    <div class="small" style="margin:6px 0"><span class="muted">週ごとの合計（約定日・積立と前後の月も入れて）：</span>${weeks.map(w => { const e = ds(addDays(pd(w),6)), q = x => md(x).replace(/\(.\)/,""); return `<span style="white-space:nowrap">${q(w)}〜${q(e)} <b>${fmtMan(wl[w]||0)}万</b></span>`; }).join("　")}</div>
+    <div class="muted small" style="margin-top:6px">NISA ${year}年の残り：つみたて ${man(LIMIT.tsumitate-nu.tsumitate)}／成長 ${man(LIMIT.growth-nu.growth)}</div>
+    <div style="margin:8px 0"><div class="muted small">週ごとの合計（約定日。積立と前後の月も入れて）</div><div class="weeks">${weeks.filter(w => addDays(pd(w),1).getMonth()===mon-1 || addDays(pd(w),5).getMonth()===mon-1).map(w => { const q = n => md(ds(addDays(pd(w),n))).replace(/\(.\)/,""); return `<div><span>${q(1)}〜${q(5)}</span><b>${fmtMan(wl[w]||0)}万</b></div>`; }).join("")}</div></div>
     <div style="margin:6px 0">${tsumiInfo}</div>
-    <div class="row" style="margin:6px 0"><button class="primary" data-act="ics">📲 注文日をスマホのカレンダーに入れる</button>
-      <span class="muted small">通知</span>${icsAlerts().map((x,i)=>`<span class="yenwrap"><select data-act="icsSet" data-k="d" data-i="${i}"><option value="1" ${x.d?"selected":""}>前の日</option><option value="0" ${x.d?"":"selected"}>注文日</option></select><input type="time" data-act="icsSet" data-k="t" data-i="${i}" value="${x.t}" style="width:100px">${icsAlerts().length>1?`<button class="mini" data-act="icsDel" data-i="${i}" title="この通知を消す">×</button>`:""}</span>`).join("")}<button class="mini" data-act="icsAdd">＋通知を足す</button>
-      <span class="muted small">この時間に通知が鳴ります。時間や計画を変えたら、作り直して入れ直してください</span></div>
+    <div class="row" style="margin:6px 0"><button class="primary" data-act="ics">📲 注文日をスマホのカレンダーに入れる</button></div>
+    <details id="fAlert" ${folds.fAlert?"open":""}><summary>通知の時間（${icsAlerts().map(x => `${x.d?"前の日":"注文日"}${x.t}`).join("、")}）</summary><div class="row" style="margin:6px 0">${icsAlerts().map((x,i)=>`<span class="yenwrap"><select data-act="icsSet" data-k="d" data-i="${i}"><option value="1" ${x.d?"selected":""}>前の日</option><option value="0" ${x.d?"":"selected"}>注文日</option></select><input type="time" data-act="icsSet" data-k="t" data-i="${i}" value="${x.t}" style="width:100px">${icsAlerts().length>1?`<button class="mini" data-act="icsDel" data-i="${i}" title="この通知を消す">×</button>`:""}</span>`).join("")}<button class="mini" data-act="icsAdd">＋通知を足す</button>
+      <span class="muted small">この時間に通知が鳴ります。時間や計画を変えたら、作り直して入れ直してください</span></div></details>
+    <details id="fLegend" ${folds.fLegend?"open":""}><summary>カレンダーの見方</summary>
     <div class="legend">
-      <span class="pill t">約</span>約定
-      <span class="pill s">積</span>積立
+      <span class="chip" style="--c:#4a7bd0;display:inline-flex;margin:0 2px 0 8px"><span class="cn">銘柄</span><span class="pn">3</span></span>これから
+      <span class="chip done" style="--c:#4a7bd0;display:inline-flex;margin:0 2px 0 8px"><span class="cn">銘柄</span><span class="pn">3</span></span>注文済み（灰色）
+      <span class="chip" style="--c:#4a7bd0;display:inline-flex;margin:0 2px 0 8px"><span class="k">積</span><span class="cn">銘柄</span><span class="pn">3</span></span>積立
+      <span class="chip skip" style="--c:#4a7bd0;display:inline-flex;margin:0 2px 0 8px"><span class="k">積</span><span class="cn">銘柄</span><span class="pn">3</span></span>取り消した積立
       <span class="pill b">買</span>計画にない買いもの
       <span class="pill done">✓</span>済み
       <span class="pill w">注○/○</span>この日の約定分は、○/○に注文（海外休日があるので、いつもの前日より早い）
       <span class="pill w">注文不可</span>海外休日で注文できない銘柄がある（ドラッグで日を移してください）
       ${mon===12?'<span class="pill ny">来年枠</span>来年のNISA枠になる':""}
     </div>
-    <div class="muted small">数字は万円。<b>約定日のマスを押すと、マスの中にその日の金額（万円）を入れられます。</b>Enterで次の約定日へ。下の欄で、その約定になる注文（注文日・銘柄ごとの金額）を直せます。注文はふつう約定日の前の営業日です。海外休日でそれより早く注文する必要がある日だけ、赤で「注○/○」（その注文日）と出ます。「約」がある日はドラッグで別の日に移せます。枠つき＝約定させたい曜日、米休・英休＝米国・英国の休み（計画に使う銘柄が1つも約定しない日は、暗くして押せません）。</div>
-  </div>
-  <div class="card">${editor}</div>
-  <div class="card">
-    <details id="ordAll" ${ordOpen?"open":""}><summary>${mon}月の注文予定（${ordN.all ? ordN.left ? `あと${ordN.left}件` : "全部注文済み" : "なし"}）</summary>
-    ${list || `<div class="muted">まだ予定がありません。</div>`}
-    ${tsumiList?`<h3>毎月の積立（自動）</h3>${tsumiList}`:""}
-    <div class="muted small" style="margin-top:6px">「注文した」を押すと、証券の買付余力・投資資産・元本・NISA枠が自動で更新されます。積立は注文日になると自動で反映されます。</div>
-    <div class="muted small">NISA ${year}年の残り：つみたて ${man(LIMIT.tsumitate-nu.tsumitate)}／成長 ${man(LIMIT.growth-nu.growth)}</div>
-    </details>
+    <div class="muted small">数字は万円。上の切り替えで、約定する日と注文する日のどちらに出すかを選べます。<b>マスを押すと注文らんが出ます。</b>「注文した」を押すと、証券の買付余力・投資資産・元本・NISA枠が自動で更新されます。積立は注文日になると自動で反映されます。注文はふつう約定日の前の営業日です。海外休日でそれより早く注文する必要がある日だけ、赤で「注○/○」（その注文日）と出ます。「約」がある日はドラッグで別の日に移せます。枠つき＝約定させたい曜日、米休・英休＝米国・英国の休み（計画に使う銘柄が1つも約定しない日は、暗くして押せません）。</div></details>
   </div>
   <div class="card">
     <h2>判断材料 <span class="muted small">${vx?`VIX ${vx.v.toFixed(2)}（${md(vx.date)}・米国）`:"VIX データなし"}</span></h2>
     <div class="scroll"><table>
-      <tr><th class="l">銘柄</th><th>基準価額</th><th>前日比</th><th>200日線乖離</th><th>RSI(14)</th><th>最高値から</th></tr>
+      <tr><th class="l">銘柄</th><th>基準価額</th><th>前日比</th><th>200日線</th><th>RSI</th><th>最高値比</th></tr>
       ${indRows}
     </table></div>
     <div class="muted small" style="margin-top:6px">基準価額（円建て）から計算しています。為替の動きも含みます。目安は下の「判断基準の目安」にあります。</div>
@@ -1180,6 +1305,23 @@ function planHtml(){
   ${planRulesHtml()}`;
 }
 const fmtMan = x => String(Math.round(x*10)/10);
+// カレンダーのマスや「開く」で出す、その日の注文のポップアップ
+let edHtml = "";
+const dayBar = (act, a, b) => `<div style="display:flex;gap:8px;margin-bottom:10px"><button class="mini" data-act="${act}" data-v="-1" ${a?"disabled":""}>◀ 前の日</button><button class="mini" data-act="${act}" data-v="1" ${b?"disabled":""}>次の日 ▶</button><span style="margin-left:auto"></span>${sheet && sheet.back ? `<button class="mini" data-act="sheetBack">← 戻る</button>` : ""}<button class="mini" data-act="sheetClose">閉じる</button></div>`;
+// 入力のたびに作り直すと、次に押した欄やキーボードが消えてしまうので、形が同じなら合計とボタンだけ入れ替える
+function syncDay(){
+  const el = $("#sheet"), box = el.querySelector(".sheetbox[data-m=day]"), h = `<div class="sheetbox" data-m="day" role="dialog" aria-modal="true" aria-label="この日の注文">${edHtml}</div>`;
+  if (!box) { el.innerHTML = h; fitSheet(); return; }
+  const t = document.createElement("div"); t.innerHTML = h;
+  const ctl = q => [...q.querySelectorAll("input,select,button")].filter(x => !x.closest("[data-live]"));
+  const sig = q => ctl(q).map(x => [x.tagName, x.dataset.act, x.dataset.t, x.dataset.f, x.dataset.v, x.disabled].join()).join("|") + [...q.querySelectorAll(".erow")].map(x => x.className).join() + q.querySelectorAll(".notice").length;
+  if (sig(t)===sig(box)){
+    const n = ctl(t); ctl(box).forEach((x,i) => { if (x.tagName!=="BUTTON" && x!==document.activeElement && x.value!==n[i].value) x.value = n[i].value; });
+    t.querySelectorAll("[data-live]").forEach(q => { const o = box.querySelector(`[data-live="${q.dataset.live}"]`); if (o && o.innerHTML!==q.innerHTML) o.innerHTML = q.innerHTML; });
+    return;
+  }
+  const y = box.scrollTop; el.innerHTML = h; el.firstChild.scrollTop = y; fitSheet();
+}
 // 実験：カレンダーの日付のマスを押すと、その場で金額（万円）を入れられる（約定日で考える）
 let calEdit = null, calNext = false, calPending = null, focusCin = false, selT = null;
 // 別のマスを押したとき、入力中の欄が閉じても、押したマスで入力を続ける
@@ -1328,6 +1470,108 @@ function planRulesHtml(){
   </div>
 `;
 }
+// 1銘柄の金額を v にしたときの、全銘柄の金額。合計は変えない。増減した分は、ほかのいちばん多い銘柄で調整する
+function oneAmt(ym, id, v){
+      const fs = planFunds(), am = amtsOf(ym), fl = floorsOf(ym), sum = l => r1(l.reduce((a,b)=>a+b,0)), ot = fs.filter(f => f.id!==id);
+      const cur = fitFloor(am, fl, fs), total = sum(fs.map(f => cur[f.id])); let x = Math.max(fl[id]||0, r1(manVal(v)));
+      if (!ot.length) return { [id]:x };
+      x = Math.min(x, r1(total - sum(ot.map(f => fl[f.id]||0))));
+      const adj = from => {   // ほかの銘柄で合計を合わせる。引くのは、注文済みより多い分から
+        const o = { [id]:x }; ot.forEach(f => o[f.id] = Math.max(0, num(from[f.id])));
+        let d = r1(total - sum(Object.values(o)));
+        if (d > 0) { const t = ot.reduce((p,q) => cur[q.id] > cur[p.id] ? q : p).id; o[t] = r1(o[t] + d); }
+        while (d < -0.001) { const sl = f => r1(o[f.id] - (fl[f.id]||0)), t = ot.reduce((p,q) => sl(q) > sl(p) ? q : p), y = Math.min(-d, sl(t)); if (!(y > 0)) break; o[t.id] = r1(o[t.id] - y); d = r1(d + y); }
+        return o; };
+      let o = adj(am); const ck = fitFloor(o, fl, fs);
+      if (Math.abs(ck[id]-x) > 0.001 || Math.abs(sum(fs.map(f => ck[f.id])) - total) > 0.001) o = adj(cur);   // 元の金額のままだと入れた額にならないときは、注文済みを反映した額から計算する
+      return o;
+}
+// 銘柄ごとの「今月の金額 − 注文済み − カレンダーの予定」。マイナスならオーバー
+function gapsOf(ym){
+  const pl = planOf(ym), fs = planFunds(), al = ruleAllocation(fs, ym).alloc, od = orderedIn(ym), g = {};
+  fs.forEach(f => g[f.id] = r1(num(al[f.id]) - ((od[f.id]||{}).plan||0)));
+  Object.keys(pl.days).forEach(O => { if (!pl.done[O]) Object.entries(pl.days[O]).forEach(([id,v]) => { if (id in g) g[id] = r1(g[id] - num(v)); }); });
+  return g;
+}
+// オーバーした銘柄の金額を、入れた額に合わせる。どの銘柄をいくら減らすか（合計を増やすか）は選ぶ
+let fitMsg = null;   // { id, ym, text }
+function openFit(id, ym){
+  const g = -(gapsOf(ym)[id]||0); if (!(g > 0)) return;
+  const fs = planFunds(), a = fitFloor(amtsOf(ym), floorsOf(ym), fs), fl = floorsOf(ym), can = {}; fs.forEach(f => { if (f.id!==id) can[f.id] = Math.max(0, r1(a[f.id] - (fl[f.id]||0))); });
+  const take = { total:0 }; let left = g;   // 初めは、減らせる額がいちばん多い銘柄から
+  Object.keys(can).sort((x,y) => can[y]-can[x]).forEach(k => { take[k] = r1(Math.min(left, can[k])); left = r1(left - take[k]); });
+  sheet = { k:"fit", id, ym, g, can, take, base:r1(fs.reduce((q,f)=>q+a[f.id],0)), low:r1(g - Object.values(can).reduce((q,x)=>q+x,0)), back: sheet && ["day"].includes(sheet.k) ? sheet : null }; renderSheet();
+}
+const fitLeft = () => r1(sheet.g - Object.values(sheet.take).reduce((a,b)=>a+b,0));
+function fitFoot(){
+  const { take, can, g } = sheet, fk = Object.keys(can), x = fmtMan(Math.abs(fitLeft()));   // 直し方も書く。減らす銘柄と合計では、押す向きが逆になる
+  const up = fk.some(k => take[k] > 0), down = fk.some(k => take[k] < can[k]), how = fitLeft() < 0
+    ? (up ? `銘柄のいずれかを ＋${x}万してください。` : `今月の追加投資額を −${x}万してください。`)
+    : (down ? `銘柄のいずれかを −${x}万、または合計を ＋${x}万してください。` : `合計を ＋${x}万してください。`);
+  const l = fitLeft(), ok = l >= -0.001 && l < g - 0.001, u = `<span class="small" style="color:${l<0?"var(--down)":l>0?"var(--warn)":"var(--up)"}">${l<0 ? `<b>${x}万 多すぎます</b><br>${how}` : l>0 ? `<b>あと${x}万 オーバーが残ります</b><br>${how}` : "✓ ぴったり合います"}</span>`;
+  return `<div style="flex:1 1 170px;min-height:40px">${u}</div><button class="primary" data-act="fitGo" ${ok?"":"disabled"}>この内容で合わせる</button>`;
+}
+function renderFit(){
+  const { id, g, can, take, back } = sheet, fs = planFunds(), u = unitOf();
+  const { base, low } = sheet, row = (k, name, sub, max) => { const neg = k!=="total", t = take[k]||0, top = neg ? can[k] : Infinity; return `<div class="erow"><div>${name}<div class="small muted">${sub}</div></div><span class="yenwrap"><button class="mini plus" data-act="plus" data-step="${-u}" tabindex="-1" ${(neg ? t<top : t>low)?"":"disabled"}>−${u}</button><input class="num" inputmode="decimal" style="width:70px${neg&&t?";color:#c62828":""}" data-act="fitTake" data-f="${k}" value="${neg ? (t?-t:0) : r1(base+t)}" ${max?"":"disabled"}><button class="mini plus" data-act="plus" data-step="${u}" tabindex="-1" ${(neg ? t>0 : t<top)?"":"disabled"}>＋${u}</button> 万</span></div>`; };
+  $("#sheet").innerHTML = `<div class="sheetbox" role="dialog" aria-modal="true" aria-label="金額を合わせる">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><h2 style="margin:0;flex:1">${esc(fundById(id).name)} の ${fmtMan(g)}万オーバーを合わせる</h2>${back?'<button class="mini" data-act="sheetBack">← 戻る</button>':""}<button class="mini" data-act="sheetClose">閉じる</button></div>
+    ${row("total", "<b>今月の追加投資額</b>", `積立を除く。今は ${fmtMan(sheet.base)}万`, 1)}
+    <div class="muted small" style="margin-top:10px">合計を変えないなら、どこから減らすか、−で金額を選んでください。</div>
+    ${fs.filter(f => f.id!==id).map(f => row(f.id, `<span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)} を減らす`, can[f.id] ? `減らせるのは ${fmtMan(can[f.id])}万まで` : "注文済みなので減らせません", can[f.id])).join("")}
+    <div class="row" id="fitFoot" style="justify-content:space-between;margin-top:12px">${fitFoot()}</div>
+    <div class="muted small" style="margin-top:8px">減らした銘柄は、カレンダーの予定もいちばん後ろの日から減らします。</div></div>`;
+  fitSheet();
+}
+function fitApply(){
+  const { id, ym, take, back } = sheet, fs = planFunds(), fl = floorsOf(ym), sum = r1(Object.values(take).reduce((a,b)=>a+b,0)), am = amtsOf(ym), a = fitFloor(am, fl, fs); if (!(sum > 0) || fitLeft() < -0.001) return;
+  const mk = from => { const o = {}; fs.forEach(f => o[f.id] = Math.max(0, r1(num(from[f.id]) + (f.id===id ? sum : -(take[f.id]||0))))); return o; };
+  const want = mk(a); let o = mk(am); const ck = fitFloor(o, fl, fs); if (fs.some(f => Math.abs(ck[f.id]-want[f.id]) > 0.001)) o = want;
+  Object.assign(am, o);
+  const pl = planOf(ym), g2 = gapsOf(ym), out = [], keep = new Set(back ? (selT ? tradeParts(selT).map(x => x.O) : [selDay]) : []);   // 開いていた日の金額は変えない
+  fs.filter(f => take[f.id] > 0 && g2[f.id] < 0).forEach(f => {
+    let need = Math.min(-g2[f.id], take[f.id]);
+    Object.keys(pl.days).sort().reverse().forEach(O => {
+      const v = num((pl.days[O]||{})[f.id]); if (!(need > 0.001) || !v || keep.has(O) || !openDay(pl, O)) return;
+      const x = Math.min(v, need), T = ds(fundTrade(f, O).trade); need = r1(need - x);
+      if (r1(v-x) > 0) pl.days[O][f.id] = r1(v-x); else { delete pl.days[O][f.id]; if (!Object.keys(pl.days[O]).length) delete pl.days[O]; }
+      out.push(`${md(T)}約定の${f.name}を ${fmtMan(x)}万 減らしました`);
+    });
+  });
+  const b = fitFloor(am, fl, fs), ch = fs.filter(f => b[f.id]!==a[f.id]).map(f => `${f.name} ${fmtMan(b[f.id])}万`).join("、");
+  fitMsg = { id, ym, text:`今月の金額を ${ch} にしました。${take.total ? `合計は ${fmtMan(fs.reduce((q,f)=>q+b[f.id],0))}万 です。` : ""}${out.length ? out.join("、")+"。" : ""}` };
+  sheet = back; if (!back) $("#sheet").innerHTML = "";
+}
+const gapTag = (g, id, ym, pre) => (g<0 ? `<div style="margin-top:4px"><span class="tag" style="background:#c62828;color:#fff;margin-left:0">${pre}${fmtMan(-g)}万オーバー</span> <button class="mini" data-act="fitOpen" data-v="${id}" data-ym="${ym}">この額に合わせる</button></div>` : g>0 ? `<div style="margin-top:4px"><span class="tag" style="background:#fff0cc;color:#7a4b00;margin-left:0">${pre}あと${fmtMan(g)}万 入っていない</span></div>` : "")
+  + (fitMsg && fitMsg.id===id && fitMsg.ym===ym ? `<div class="small" style="color:var(--accent);margin-top:4px">✓ ${esc(fitMsg.text)}</div>` : "");
+// いつ注文したか（銘柄ごと・その月）
+function renderHist(){
+  const { id, ym } = sheet, f = fundById(id), ids = new Set(Object.values(planOf(ym).done).flat());
+  const l = S.tx.filter(t => t.t==="buy" && t.fundId===id && (ids.has(t.id) || (t.d.slice(0,7)===ym && (t.tsumi || t.manual)))).map(t => ({ t, d:t.order||t.d, k:ids.has(t.id) ? "" : t.tsumi ? "積立" : "計画外" })).sort((a,b) => a.d<b.d ? 1 : -1);
+  // 約定日ごとに、この銘柄の分だけ集める
+  const ev = {}, add = (T, k, x, O) => { if (T && T.slice(0,7)===ym) (ev[T] = ev[T] || []).push({ k, x:r1(x), O }); }, [y, m] = ym.split("-").map(Number);
+  S.tx.filter(t => t.t==="buy" && t.fundId===id).forEach(t => add(t.trade||t.d, t.tsumi ? "ts" : t.manual ? "b" : "d", t.amt/10000, t.order||t.d));
+  [nextYm(ym,-1), ym].forEach(q => { const p = S.plans[q]; if (p) Object.keys(p.days||{}).forEach(O => { if (!p.done[O]) dayItems(p, O).filter(x => x.f.id===id && x.can).forEach(x => add(ds(x.trade), "p", x.amt, O)); });
+    (S.tsumi.items||[]).filter(it => it.fundId===id && num(it.amt) && !S.tsumi.done[q+"|"+it.id]).forEach(it => { const o = tsumiDate(it, q); if (o && o > today()) add(ds(nextValid(addDays(o,1), f)), "tp", num(it.amt)/10000, ds(o)); }); });
+  const P_ = { d:["done","✓約"], p:["t","約"], ts:["done","✓積"], tp:["s","積"], b:["b","買"] }, tot = k => r1(Object.values(ev).flat().filter(e => k.includes(e.k)).reduce((a,e)=>a+e.x,0));
+  let cells = "", d = addDays(new Date(y, m-1, 1), -new Date(y, m-1, 1).getDay());
+  for (let i=0; i<42; i++, d = addDays(d,1)){
+    if (i%7===0 && addDays(d,1) > new Date(y, m, 0)) break;
+    if (i===0 && addDays(d,5).getMonth()!==m-1) { i = 6; d = addDays(d,6); continue; }
+    if (d.getDay()%6===0) continue;
+    const T = ds(d), inM = d.getMonth()===m-1, e = inM && ev[T] || [], ok = inM && isJpBiz(d) && (e.length || validDay(d, f));
+    cells += `<div class="cd ${inM?"":"out"} ${ok||!inM?"":"hol"} ${T===ds(today())?"today":""}" ${ok?`data-act="histDay" data-v="${T}" role="button"`:""}><div class="dn">${d.getDate()}</div>${e.map(q => `<span class="pill ${P_[q.k][0]}">${P_[q.k][1]}<span class="pn">${fmtMan(q.x)}</span></span><div class="hord">${pd(q.O).getMonth()+1}/${pd(q.O).getDate()}注文</div>`).join("")}</div>`;
+  }
+  $("#sheet").innerHTML = `<div class="sheetbox" role="dialog" aria-modal="true" aria-label="注文した日">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><h2 style="margin:0;flex:1"><span><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)}</span></h2><button class="mini" data-act="sheetClose">閉じる</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="mini" data-act="histYm" data-v="-1">◀</button><b>${y}年${m}月（約定日）</b><button class="mini" data-act="histYm" data-v="1">▶</button></div>
+    <div class="cal">${[..."月火水木金"].map(w => `<div class="ch">${w}</div>`).join("")}${cells}</div>
+    <div class="small" style="margin:8px 0">この月に約定：<b class="up">注文済み ${fmtMan(tot(["d"]))}万</b> ／ 予定 ${fmtMan(tot(["p"]))}万${tot(["ts","tp"]) ? ` ／ 積立 ${fmtMan(tot(["ts","tp"]))}万` : ""}${tot(["b"]) ? ` ／ 計画外 ${fmtMan(tot(["b"]))}万` : ""}</div>
+    <details id="fHist" ${folds.fHist?"open":""}><summary>${m}月に注文した分を一覧で見る</summary>
+    ${l.map(({t,d,k}) => `<div class="list-item" style="padding:10px 0"><div><b>${md(d)} 注文</b>${k?`<span class="tag">${k}</span>`:""}<div class="small muted">${t.trade?`${md(t.trade)} 約定 ／ `:""}${t.settle?`${md(t.settle)} 受渡 ／ `:""}${NISA_LABEL[t.nisa]||""}</div></div><div style="white-space:nowrap"><b>${fmtMan(t.amt/10000)}万</b>${k?"":` <button class="mini" data-act="goday" data-v="${d}">開く</button>`}</div></div>`).join("") || '<div class="muted" style="margin-top:6px">この月は、まだ注文していません。</div>'}
+    ${l.length ? `<div class="row" style="justify-content:space-between;margin-top:10px"><b>合計</b><b>${fmtMan(l.reduce((a,x)=>a+x.t.amt,0)/10000)}万</b></div>` : ""}</details></div>`;
+  fitSheet();
+}
 // 今月の金額を変える。まだ何も入れていない先の月にも同じ金額を使う
 function setAmts(o){
   Object.assign(amtsOf(planYm), o); S.amts = { ...(S.amts||{}), ...o };
@@ -1378,18 +1622,18 @@ function ruleAllocation(funds, ym){
 
 /* ----- 支出・入金の記録（ホーム） ----- */
 let histOpen = false;   // 履歴を開いているか（消したあとなど、描き直しても開いたままにする）
-document.addEventListener("toggle", e => { if (e.target.id==="histAll") histOpen = e.target.open; else if (e.target.id==="ordAll") ordOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id==="histAll") histOpen = e.target.open; else if (e.target.id==="ordAll") ordOpen = e.target.open; else if (/^f[A-Z]/.test(e.target.id||"") && e.target.tagName==="DETAILS") folds[e.target.id] = e.target.open; }, true);
 function recordsHtml(){
   const ym = ymOf(today()), sum = (m, f) => S.tx.filter(x => x.d.startsWith(m) && f(x)).reduce((a,x)=>a+x.amt,0), isExp = x => x.t==="expense";
   const lab = { salary:"入金", income:"入金", transfer:"証券へ移した", withdraw:"銀行→机", buy:"買った" };
   const rows = S.tx.map((x,i) => ({ x, i })).filter(({x}) => x.t!=="buy" || x.manual).sort((a,b) => a.x.d!==b.x.d ? (a.x.d<b.x.d?1:-1) : b.i-a.i).slice(0,200).map(({x}) => {
     const plus = x.t==="salary" || x.t==="income";
     return `<div class="list-item"><div><span class="muted small">${md(x.d)}</span> ${isExp(x) ? esc(x.memo||"支出") : `${lab[x.t]} ${esc(x.memo||"")}`}${x.acc==="cash"?'<span class="tag">机</span>':""}${isWaiting(x)?`<span class="tag" style="color:var(--warn)">${md(payDay(x)).replace(/\(.\)/,"")} 引き落とし</span>`:""}</div>
-      <div style="white-space:nowrap"><span class="${plus?"up":""}">${isExp(x)?"−":plus?"＋":""}${yen(x.amt)}</span> <button class="mini danger" data-act="delTx" data-id="${x.id}">削除</button></div></div>`; });
+      <div style="white-space:nowrap"><span class="${plus?"c-in":isExp(x)?"c-out":""}">${isExp(x)?"−":plus?"＋":""}${yen(x.amt)}</span> <button class="mini danger" data-act="delTx" data-id="${x.id}">削除</button></div></div>`; });
   const up = upcomingRecurring(), mRows = [0,1,2,3,4,5].map(i => nextYm(ym,-i)).map(m => {
     const sal = sum(m, x => x.t==="salary" || (x.t==="income" && x.acc!=="cash")), exp = sum(m, isExp), inv = sum(m, x => x.t==="buy"), left = sal - exp;
     return `<tr><td class="l">${+m.slice(5)}月</td><td>${sal?man(sal):"-"}</td><td>${exp?man(exp):"-"}</td><td class="${sign(left)}">${sal?man(left):"-"}</td><td>${sal?pct(left/sal).replace("+",""):"-"}</td><td>${inv?man(inv):"-"}</td></tr>`; }).join("");
-  const btn = (m, l) => `<button data-act="sheet" data-v="bank" data-m="${m}">${l}</button>`;
+  const btn = (m, l) => `<button class="m-${m}" data-act="sheet" data-v="bank" data-m="${m}">${l}</button>`;
   return `<div class="card">
     <h2 id="histTop">支出と入金</h2>
     <div class="grid2"><div class="kpi"><div class="k">今月の支出</div><div class="v">${yen(sum(ym, isExp))}</div></div>
@@ -1430,10 +1674,11 @@ function nisaHtml(){
     cum = r1(cum + num(amt)); const yr = num(np().start) + i;
     const used = nisaUsed(yr), act = used.tsumitate + used.growth;
     const cur = yr===y;
-    return `<tr ${cur?'style="background:#1d2633"':""}><td class="l">${yr}<div class="muted small">${i+1}年目</div></td><td><span class="yenwrap nstep">${[-10,-1].map(x => nb(x, num(amt)<=0)).join("")}<input class="num" data-act="nisaYear" data-i="${i}" value="${amt||""}" style="width:50px;padding:5px 6px" inputmode="decimal" aria-label="${yr}年の計画（万）">${[10,1].map(x => nb(x, num(amt)>=360)).join("")}</span></td><td class="${cum>1800?"down":""}">${cum}万</td><td>${act?man(act):"-"}</td></tr>`;
+    return `<tr ${cur?'style="background:#e6effa"':""}><td class="l">${yr}<div class="muted small">${i+1}年目</div></td><td><span class="yenwrap nstep">${[-10,-1].map(x => nb(x, num(amt)<=0)).join("")}<input class="num" data-act="nisaYear" data-i="${i}" value="${amt||""}" style="width:50px;padding:5px 6px" inputmode="decimal" aria-label="${yr}年の計画（万）">${[10,1].map(x => nb(x, num(amt)>=360)).join("")}</span></td><td class="${cum>1800?"down":""}">${cum}万</td><td>${act?man(act):"-"}</td></tr>`;
   }).join("");
   return `
   ${portfolioHtml()}
+  ${projHtml()}
   <div class="card">
     <h2>${y}年の枠</h2>
     <div class="muted small">つみたて ${man(u.tsumitate)} ／ ${man(LIMIT.tsumitate,0)}（残り ${man(LIMIT.tsumitate-u.tsumitate)}）</div>${bar(u.tsumitate, LIMIT.tsumitate)}
@@ -1451,8 +1696,119 @@ function nisaHtml(){
   </div>`;
 }
 
+/* ----- ポートフォリオを文字にする（AIに貼って読ませる用） ----- */
+function pfText(po){
+  const t = totals(), M = v => `${(v/10000).toFixed(1)}万円`, Pc = (v, all) => all > 0 ? (v/all*100).toFixed(1)+"%" : "-";
+  const held = S.funds.filter(f => valueOf(f) > 0 || num(f.cost) > 0), L = [];
+  L.push(`# 資産ポートフォリオ（${ds(today())} 時点）`);
+  L.push(po ? "※金額は伏せて、割合だけにしています。" : "※金額は円。評価額は「口数×基準価額」で出した目安です。");
+  L.push("", "## 全体");
+  if (po) L.push(`- 総資産のうち 投資 ${Pc(t.invest, t.total)}／現金 ${Pc(t.buying+S.cash, t.total)}`, `- 投資の含み益率：${t.cost ? pct(t.gain/t.cost) : "-"}`);
+  else L.push(`- 総資産：${M(t.total)}`, `- 投資資産：${M(t.invest)}（元本 ${M(t.cost)}、含み益 ${M(t.gain)}${t.cost ? `、${pct(t.gain/t.cost)}` : ""}）`, `- 現金：銀行 ${M(t.bankAfter)}／証券口座 ${M(S.sec)}／手元 ${M(S.cash)}`, `- 生活防衛費の基準：${M(S.defense)}`);
+  L.push("", "## コア・サテライト（投資資産に占める割合）");
+  ["core","sat","other"].forEach(g => { const v = held.filter(f => f.group===g).reduce((a,f) => a+valueOf(f), 0); if (v > 0) L.push(`- ${GROUP_LABEL[g]}：${po ? "" : M(v)+"（"}${Pc(v, t.invest)}${po ? "" : "）"}`); });
+  L.push("", "## 銘柄", po ? "| 銘柄 | 区分 | 口座 | 割合 | 含み益率 |" : "| 銘柄 | 区分 | 口座 | 評価額 | 元本 | 含み益率 | 割合 |", po ? "|---|---|---|---|---|" : "|---|---|---|---|---|---|---|");
+  held.sort((a,b) => valueOf(b) - valueOf(a)).forEach(f => { const v = valueOf(f), c = num(f.cost), gr = c ? pct((v-c)/c) : "-";
+    L.push(po ? `| ${f.name} | ${GROUP_LABEL[f.group]} | ${NISA_LABEL[f.nisa]} | ${Pc(v, t.invest)} | ${gr} |` : `| ${f.name} | ${GROUP_LABEL[f.group]} | ${NISA_LABEL[f.nisa]} | ${M(v)} | ${c ? M(c) : "-"} | ${gr} | ${Pc(v, t.invest)} |`); });
+  const ts = (S.tsumi.items||[]).filter(it => num(it.amt) && fundById(it.fundId));
+  if (ts.length){ const sum = ts.reduce((a,it) => a+num(it.amt), 0); L.push("", `## 毎月の積立（毎月${num(S.tsumi.day)||7}日ごろ）`); ts.forEach(it => L.push(`- ${fundById(it.fundId).name}：${po ? Pc(num(it.amt), sum)+"（積立のうち）" : M(num(it.amt))}`)); }
+  const ym = ymOf(today()), am = amtsOf(ym), fs = planFunds().filter(f => num(am[f.id]) > 0), asum = fs.reduce((a,f) => a+num(am[f.id]), 0);
+  if (fs.length){ L.push("", `## ${+ym.slice(5)}月の追加投資の予定（積立とは別）`); if (!po) L.push(`- 合計：${fmtMan(asum)}万円`); fs.forEach(f => L.push(`- ${f.name}：${po ? Pc(num(am[f.id]), asum) : fmtMan(num(am[f.id]))+"万円"}`)); }
+  const y = today().getFullYear(), u = nisaUsed(y), life = nisaLife();
+  L.push("", "## NISA");
+  if (po) L.push(`- ${y}年の枠の使用率：つみたて ${Pc(u.tsumitate, LIMIT.tsumitate)}／成長 ${Pc(u.growth, LIMIT.growth)}`, `- 生涯枠の使用率：${Pc(life, LIMIT.life)}`);
+  else L.push(`- ${y}年に使った枠：つみたて ${M(u.tsumitate)}／120万円、成長 ${M(u.growth)}／240万円`, `- 生涯枠：${M(life)}／1,800万円`);
+  const ind = S.funds.filter(f => f.kind==="fund" && held.includes(f)).map(f => [f, indicators(f)]).filter(x => x[1]);
+  if (ind.length){ L.push("", "## 値動きの指標（円建ての基準価額から計算）", "| 銘柄 | 前日比 | 200日線との差 | RSI | 最高値からの下落 |", "|---|---|---|---|---|");
+    ind.forEach(([f, r]) => L.push(`| ${f.name} | ${pct(r.chg,2)} | ${r.dev===null ? "-" : pct(r.dev)} | ${r.rsi===null ? "-" : r.rsi.toFixed(1)} | ${pct(r.dd)} |`)); }
+  const keys = Object.keys(S.snaps).sort().slice(-24);
+  if (keys.length > 1){ const b0 = S.snaps[keys[0]].total || 1; L.push("", po ? `## 総資産の推移（${keys[0]}を100とした値）` : "## 総資産の推移（毎月、最後に開いたときの値）");
+    keys.forEach(k => { const x = S.snaps[k]; L.push(po ? `- ${k}：${Math.round(x.total/b0*100)}` : `- ${k}：総資産 ${M(x.total)}（投資 ${M(x.invest)}、元本 ${M(x.cost)}）`); }); }
+  L.push("", "このポートフォリオを分析してください。");
+  return L.join("\n");
+}
+function renderPfText(){
+  const po = !!sheet.po;
+  $("#sheet").innerHTML = `<div class="sheetbox" role="dialog" aria-modal="true" aria-label="ポートフォリオを文字にする">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><h2 style="margin:0;flex:1">ポートフォリオを文字にする</h2><button class="mini" data-act="sheetClose">閉じる</button></div>
+    <div class="muted small">AIに貼り付けて読ませる用です。会社名・銀行名・証券会社名は入れていません。会社のチャットやメールには貼らないでください。</div>
+    <label class="small" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" data-act="pfPct" ${po?"checked":""}> 金額を伏せて、割合だけにする</label>
+    <textarea id="pfTa" class="pfta" readonly>${esc(pfText(po))}</textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" data-act="pfCopy">コピー</button><span class="muted small">うまくコピーできないときは、上の文字を長押しして全部選んでください。</span></div>
+  </div>`;
+}
+
+/* ----- 将来の推移（試算） ----- */
+const PJ_RATES = [3,4,5,7,10,12,15], PJ_DEF = { core:5, sat:7, other:3 }, PJ_YEARS = [5,10,15,20,25,30,40];
+function pjS(){ const p = S.proj = S.proj || {}; p.by = p.by==="fund" ? "fund" : "group"; p.years = p.years || 20; p.rates = p.rates || {}; p.adds = p.adds || {}; return p; }
+function projRows(){
+  const p = pjS(), tsAmt = f => (S.tsumi.items||[]).filter(it => it.fundId===f.id).reduce((a,it) => a+num(it.amt), 0);
+  const fs = S.funds.filter(f => valueOf(f) > 0 || tsAmt(f) > 0), rows = p.by==="fund"
+    ? fs.map(f => ({ id:"f:"+f.id, name:f.name, c:fundColor(f), v:valueOf(f), cost:num(f.cost), ts:tsAmt(f), def:PJ_DEF[f.group] || 5 }))
+    : ["core","sat","other"].map(g => { const gs = fs.filter(f => f.group===g); return { id:"g:"+g, name:GROUP_LABEL[g], c:GROUP_COLOR[g], v:gs.reduce((a,f) => a+valueOf(f), 0), cost:gs.reduce((a,f) => a+num(f.cost), 0), ts:gs.reduce((a,f) => a+tsAmt(f), 0), def:PJ_DEF[g] }; }).filter(r => r.v > 0 || r.ts > 0);
+  rows.forEach(r => { r.rate = p.rates[r.id]!=null ? num(p.rates[r.id]) : r.def; r.add = p.adds[r.id]!=null ? num(p.adds[r.id]) : r.ts; });
+  return rows;
+}
+// 月ごとの複利：毎月 年率÷12 をかけて、毎月の積立を月末に足す。1年ごとの値を返す
+function projCalc(rows, years){
+  const cost = Array(years+1).fill(0);
+  rows.forEach(r => { let v = r.v, c = r.cost || r.v; const m = r.rate/100/12; r.vals = [v]; cost[0] += c;
+    for (let k = 1; k <= years*12; k++){ v = v*(1+m) + r.add; c += r.add; if (k%12===0){ r.vals.push(v); cost[k/12] += c; } } });
+  return cost;
+}
+const bigYen = v => v >= 1e8 ? (v/1e8).toFixed(2).replace(/\.?0+$/,"")+"億" : Math.round(v/1e4).toLocaleString()+"万";
+function projHtml(){
+  const p = pjS(), rows = projRows(), Y = p.years, y0 = today().getFullYear();
+  const head = `<h2>将来の推移（試算）</h2>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="seg" role="group" aria-label="分け方"><button class="${p.by==="group"?"on":""}" data-act="projBy" data-v="group">コア・サテライトごと</button><button class="${p.by==="fund"?"on":""}" data-act="projBy" data-v="fund">銘柄ごと</button></span>
+      <span class="small" style="white-space:nowrap">期間 <select data-act="projYears" aria-label="期間">${PJ_YEARS.map(n => `<option value="${n}" ${n===Y?"selected":""}>${n}年</option>`).join("")}</select></span></div>`;
+  if (!rows.length) return `<div class="card">${head}<div class="muted">「設定」で評価額を入れるか、毎月の積立を登録すると、ここに試算が出ます。</div></div>`;
+  const cost = projCalc(rows, Y), tot = k => rows.reduce((a,r) => a+r.vals[k], 0);
+  const inputs = rows.map(r => `<div class="pjrow"><div class="pjn"><span class="dot" style="background:${r.c}"></span><b>${esc(r.name)}</b><div class="small muted">今 ${bigYen(r.v)}円</div></div>
+    <span style="white-space:nowrap" class="small">年率 <select data-act="projRateSel" data-id="${r.id}" aria-label="${esc(r.name)}の年率を選ぶ">${PJ_RATES.map(x => `<option value="${x}" ${x===r.rate?"selected":""}>${x}%</option>`).join("")}<option value="" ${PJ_RATES.includes(r.rate)?"":"selected"}>入力</option></select>
+      <input class="num" style="width:54px" inputmode="decimal" data-act="projRate" data-id="${r.id}" value="${r.rate}" aria-label="${esc(r.name)}の年率（%）">%</span>
+    <span style="white-space:nowrap" class="small">毎月 <input class="num" style="width:58px" inputmode="decimal" data-act="projAdd" data-id="${r.id}" value="${fmtMan(r.add/10000)}" aria-label="${esc(r.name)}に毎月足す額（万）">万</span></div>`).join("");
+  // グラフ（積み上げ）
+  const sm = innerWidth < 640, W = sm ? 370 : 760, H = 230, pl = 52, pr = 16, pt = 10, pb = 24;
+  const raw = Math.max(tot(Y), ...cost, 1) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1,2,2.5,5,10].map(q => q*mag).find(q => q >= raw), max = stp*4, x = k => pl + (W-pl-pr)*k/Y, yv = v => H - pb - v/max*(H-pb-pt);
+  let g = "";
+  for (let i = 0; i <= 4; i++){ const v = max*i/4; g += `<line x1="${pl}" x2="${W-pr}" y1="${yv(v)}" y2="${yv(v)}" stroke="#e6eaef"/><text x="${pl-6}" y="${yv(v)+4}" fill="#5d6976" font-size="11" text-anchor="end">${bigYen(v)}</text>`; }
+  const base = Array(Y+1).fill(0);
+  rows.forEach(r => { const lo = base.slice(), hi = base.map((b,k) => b + r.vals[k]); hi.forEach((v,k) => base[k] = v);
+    const up = hi.map((v,k) => `${x(k)},${yv(v)}`), dn = lo.map((v,k) => `${x(k)},${yv(v)}`).reverse();
+    g += `<polygon points="${up.concat(dn).join(" ")}" fill="${r.c}" fill-opacity=".8" stroke="#fff" stroke-width="1.5"/>`; });
+  g += `<polyline points="${cost.map((c,k) => `${x(k)},${yv(c)}`).join(" ")}" fill="none" stroke="#2b3440" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const step = Y <= 10 ? (sm ? 2 : 1) : Y <= 20 ? 5 : 10;
+  for (let k = 0; k <= Y; k += step) g += `<text x="${x(k)}" y="${H-6}" fill="#5d6976" font-size="11" text-anchor="${k===Y?"end":k?"middle":"start"}">${k ? y0+k : "今"}</text>`;
+  g += `<line id="pjCross" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#5d6976" stroke-width="1" style="display:none"/>`;
+  window.__pj = { Y, W, pl, pr, y0, rows:rows.map(r => ({ name:r.name, c:r.c, vals:r.vals })), cost };
+  const marks = [...new Set([1,5,10,15,20,25,30,40,Y])].filter(k => k <= Y).sort((a,b) => a-b);
+  const tbl = `<div class="scroll"><table><tr><th class="l">時期</th><th>評価額</th><th>元本</th><th>増えた分</th></tr>${marks.map(k => `<tr><td class="l">${k}年後<span class="muted small">（${y0+k}年）</span></td><td><b>${bigYen(tot(k))}</b></td><td>${bigYen(cost[k])}</td><td class="up">+${bigYen(Math.max(0, tot(k)-cost[k]))}</td></tr>`).join("")}</table></div>`;
+  return `<div class="card">${head}
+    ${inputs}
+    <div class="pjwrap" style="margin-top:10px"><svg id="pjSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;touch-action:pan-y" role="img" aria-label="将来の評価額の積み上げグラフ">${g}</svg><div id="pjTip"></div></div>
+    <div class="small muted" style="margin:2px 0 8px">${rows.map(r => `<span style="white-space:nowrap"><span class="dot" style="background:${r.c}"></span>${esc(r.name)}</span>`).join("　")}　<span style="white-space:nowrap"><svg width="22" height="8" style="vertical-align:middle"><line x1="0" x2="22" y1="4" y2="4" stroke="#2b3440" stroke-width="2" stroke-dasharray="5 4"/></svg> 元本</span></div>
+    ${tbl}
+    <div class="muted small" style="margin-top:6px">月ごとの複利で計算しています（毎月「年率÷12」で増え、毎月の額は月末に足します）。「毎月」は最初は積立の額です。追加投資の分も足したいときは書きかえてください。税金・手数料・インフレ・現金は入れていません。年率は自分で決めた仮の数字なので、この通りになるとは限りません。</div>
+  </div>`;
+}
+function pjHover(e){
+  const svg = $("#pjSvg"), tip = $("#pjTip"), d = window.__pj; if (!svg || !tip || !d) return;
+  const b = svg.getBoundingClientRect(), sx = (e.clientX - b.left) * d.W / b.width;
+  if (sx < d.pl - 10 || sx > d.W) { tip.style.display = "none"; $("#pjCross").style.display = "none"; return; }
+  const k = Math.max(0, Math.min(d.Y, Math.round((sx - d.pl) / (d.W - d.pl - d.pr) * d.Y))), cx = d.pl + (d.W - d.pl - d.pr) * k / d.Y;
+  const cr = $("#pjCross"); cr.setAttribute("x1", cx); cr.setAttribute("x2", cx); cr.style.display = "";
+  const tot = d.rows.reduce((a,r) => a + r.vals[k], 0);
+  tip.innerHTML = `<b>${k ? `${k}年後（${d.y0+k}年）` : "今"}</b>${d.rows.slice().reverse().map(r => `<div class="r"><span><span class="dot" style="background:${r.c}"></span>${esc(r.name)}</span><span>${bigYen(r.vals[k])}</span></div>`).join("")}<div class="r" style="border-top:1px solid #e6eaef;margin-top:3px;padding-top:3px"><b>合計</b><b>${bigYen(tot)}</b></div><div class="r muted"><span>元本</span><span>${bigYen(d.cost[k])}</span></div>`;
+  tip.style.display = "block";
+  const px = cx * b.width / d.W, w = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(b.width - w, px + (px > b.width/2 ? -w - 10 : 10))) + "px"; tip.style.top = "6px";
+}
+document.addEventListener("pointermove", e => { if (e.target.closest && e.target.closest("#pjSvg")) pjHover(e); else { const t = $("#pjTip"); if (t && t.style.display==="block") { t.style.display = "none"; const c = $("#pjCross"); if (c) c.style.display = "none"; } } });
+document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#pjSvg")) pjHover(e); });
+
 /* ----- 設定 ----- */
-const openFunds = new Set();
+const openFunds = new Set(), gainIn = {};   // gainIn：このページで入れた評価損益（評価額を後から入れても、元本を合わせるため）
 document.addEventListener("toggle", e => {
   const d = e.target; if (!d.matches || !d.matches("details.fcard")) return;
   if (d.open) openFunds.add(d.dataset.fid); else openFunds.delete(d.dataset.fid);
@@ -1460,21 +1816,19 @@ document.addEventListener("toggle", e => {
 function setHtml(){
   const fRows = S.funds.map((f, i) => {
     const nav = navOf(f), auto = !!fundPrice(f);
-    return `<details class="fcard" style="background:${tint(fundColor(f),.16)};border-color:${tint(fundColor(f),.42)}" data-fid="${f.id}" ${openFunds.has(f.id)?"open":""}>
+    return `<details class="fcard" style="background:${tint(fundColor(f),.09)};border-color:${tint(fundColor(f),.35)}" data-fid="${f.id}" ${openFunds.has(f.id)?"open":""}>
       <summary><span class="fname"><span class="dot" style="background:${fundColor(f)}"></span>${esc(f.name)} <span class="tag">${GROUP_LABEL[f.group]}</span></span>
         <span class="fval">${man(valueOf(f))}</span>
         <span class="handle" data-handle="${f.id}" title="ドラッグして並べ替え">≡</span></summary>
-      <div class="muted small" style="margin-top:6px">${f.kind==="btc" ? (btcPrice()?`1BTC ${man(btcPrice(),0)}円`:"") : auto ? `基準価額 ${nav.toLocaleString()}円（自動）` : "自動更新なし"}</div>
+      <div class="muted small" style="margin-top:6px">${f.kind==="btc" ? (btcPrice()?`1BTC ${man(btcPrice(),0)}円`:"") : auto ? `基準価額 ${nav.toLocaleString()}円（<b>${fundPrice(f).date ? md(fundPrice(f).date) : "日付不明"}</b>時点・自動）<br>評価額と評価損益は、証券会社の画面の基準価額も<b>同じ日付</b>のときに入れると、ずれません` : "自動更新なし"}</div>
       <div class="row" style="margin-top:6px">
         <label>名前<input data-act="fset" data-id="${f.id}" data-k="name" value="${esc(f.name)}" style="width:110px"></label>
         ${f.kind==="btc" ? `<label>数量（BTC）<input class="num" data-act="fset" data-id="${f.id}" data-k="qty" value="${f.qty||""}" style="width:110px" inputmode="decimal"></label>` :
           `<label>評価額（円）<span class="yenwrap"><input class="num yen" data-act="fval" data-id="${f.id}" value="${yv(f.units&&nav?Math.round(valueOf(f)):"")}" style="width:110px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
            <label>口数<input class="num" data-act="fset" data-id="${f.id}" data-k="units" value="${f.units?Math.round(f.units):""}" style="width:100px" inputmode="numeric"></label>`}
-        <div class="calc">元本を求める：
-          <label>評価損益（円）<input class="num" data-act="fgain" data-id="${f.id}" placeholder="例：-12,000" style="width:110px" inputmode="numeric"></label>
-          ${f.kind==="fund"?`<label>取得単価（円/1万口）<input class="num" data-act="fprice" data-id="${f.id}" style="width:100px" inputmode="numeric"></label>`:`<label>平均取得単価（円/BTC）<input class="num" data-act="fprice" data-id="${f.id}" style="width:120px" inputmode="numeric"></label>`}
-          <span class="muted small">SBI証券の保有一覧の値を入れると、元本を計算して入れます</span></div>
-        <label>元本（円）<span class="yenwrap"><input class="num yen" data-act="fset" data-id="${f.id}" data-k="cost" value="${yv(f.cost?Math.round(f.cost):"")}" style="width:110px" inputmode="numeric"><button class="mini plus" data-act="plus" tabindex="-1">＋1万</button></span></label>
+        <label>評価損益（円）<span class="yenwrap"><button class="mini" data-act="fgainSign" tabindex="-1" title="＋とーを切り替える">±</button><input class="num" data-act="fgain" data-id="${f.id}" value="${valueOf(f) || f.cost ? (valueOf(f)-num(f.cost) > 0 ? "+" : "") + Math.round(valueOf(f)-num(f.cost)).toLocaleString() : ""}" placeholder="例：-12,000" style="width:110px" inputmode="numeric"></span></label>
+        <label>元本（円）<span class="yenwrap"><input class="num yen" data-act="fcost" data-id="${f.id}" value="${yv(f.cost?Math.round(f.cost):"")}" style="width:110px" inputmode="numeric"></span></label>
+        <div class="small muted" style="width:100%">元本は「評価額 − 評価損益」で自動で入ります。損のときは ± を押してマイナスにしてください。<br><b>計算が合わないとき</b>は、証券会社の画面の<b>保有口数</b>と<b>取得金額（元本）</b>を、口数と元本の欄にそのまま入れて直してください。</div>
         ${colorPick("色", "fcolor", f.id, fundColor(f), hexOk(f.color) || f.colorOf)}
         <label>ほかの銘柄と同じ色<select data-act="fcolorOf" data-id="${f.id}"><option value="">選ばない</option>${S.funds.filter(x => x!==f && !colorFollows(x, f)).map(x => `<option value="${x.id}" ${f.colorOf===x.id?"selected":""}>${esc(x.name)}と同じ</option>`).join("")}</select></label>
         <label>分類<select data-act="fset" data-id="${f.id}" data-k="group">${Object.entries(GROUP_LABEL).map(([k,l])=>`<option value="${k}" ${f.group===k?"selected":""}>${l}</option>`).join("")}</select></label>
@@ -1520,9 +1874,9 @@ function setHtml(){
   </div>
   <div class="card">
     <h2>銘柄</h2>
-    <div class="muted small" style="margin-bottom:8px">評価額を入れると、今の基準価額から口数を計算します。SBI証券の保有口数がわかれば、口数を入れるほうが正確です。</div>
+    <div class="muted small" style="margin-bottom:8px">評価額を入れると、今の基準価額から口数を計算します。証券会社の保有口数がわかれば、口数を入れるほうが正確です。</div>
     <div class="row" style="margin-bottom:6px"><button class="mini" data-act="fopenAll">全部ひらく</button><button class="mini" data-act="fcloseAll">全部とじる</button><span class="muted small">右の ≡ をドラッグして並べ替え（ホームや計画の並びにも使います）</span></div>
-    <div class="row" style="margin-bottom:8px"><label>注文の締切時間をまとめて変える<span class="yenwrap"><input type="time" id="cutAll" value="${(S.funds.find(f => f.kind==="fund")||{}).cut||"15:00"}" style="width:110px"><button class="mini" data-act="cutAll">全部の銘柄に入れる</button></span></label><span class="muted small">締切はSBI証券の銘柄の画面で確かめてください。銘柄ごとに違うときは、下の各銘柄で変えられます</span></div>
+    <div class="row" style="margin-bottom:8px"><label>注文の締切時間をまとめて変える<span class="yenwrap"><input type="time" id="cutAll" value="${(S.funds.find(f => f.kind==="fund")||{}).cut||"15:00"}" style="width:110px"><button class="mini" data-act="cutAll">全部の銘柄に入れる</button></span></label><span class="muted small">締切は証券会社の銘柄の画面で確かめてください。銘柄ごとに違うときは、下の各銘柄で変えられます</span></div>
     ${fRows}
     <div class="row" style="margin-top:8px"><input id="newFund" placeholder="銘柄名" style="width:140px"><input id="newCode" placeholder="協会コード（任意）" style="width:150px"><button data-act="addFund">銘柄を追加</button></div>
     <div class="muted small" style="margin-top:4px">新しい銘柄を自動更新するには、GitHubの funds.json にも足す必要があります（足し方は別のメモにあります）。それまでは基準価額を手で入れてください。</div>
@@ -1613,8 +1967,9 @@ function renderEarly(msg){
   const { O, T, ym } = sheet, its = dayItems(planOf(O.slice(0,7)), O), cur = new Set(its.map(x => ds(x.trade)));
   if (!its.length) return closeSheet();
   const [y,m] = ym.split("-").map(Number), n = new Date(y, m, 0).getDate();
-  let cells = [...WD].map(w => `<div class="eh">${w}</div>`).join("") + "<div></div>".repeat(new Date(y, m-1, 1).getDay());
+  let cells = [..."月火水木金"].map(w => `<div class="eh">${w}</div>`).join("") + "<div></div>".repeat((w => w%6===0 ? 0 : w-1)(new Date(y, m-1, 1).getDay()));
   for (let i=1; i<=n; i++){
+    if (new Date(y, m-1, i).getDay()%6===0) continue;
     const D = `${ym}-${pad(i)}`, e = earlyInfo(O, D), a = tradeAmt(D).a;
     cells += `<button data-act="earlyPick" data-v="${D}" ${e.ok?"":"disabled"} aria-pressed="${D===T}" class="${D===T?"pick":""} ${e.now?"now":""} ${cur.has(D)?"cur":""}">${i}<small>${e.now?"今すぐ":cur.has(D)?"今の予定":a?fmtMan(a)+"万":""}</small></button>`;
   }
@@ -1623,7 +1978,7 @@ function renderEarly(msg){
   if (T){
     const e = earlyInfo(O, T), diffY = e.rows.filter(x => x.year!==x.yearNow && accOf(O, x.f)!=="none");
     const wait = e.o2s.map(o => Math.max(...e.rest.filter(x => x.o===o).map(() => orderOpenAt(o).getTime()), ...e.rows.filter(x => x.O2===o).map(x => cutAt(prevValid(pd(o), x.f), x.f).getTime())));
-    pick = `<b>${md(T)} 約定に変える</b>${e.rows.map(x => `<div class="small">${esc(x.f.name)} ${fmtMan(x.amt)}万 <span class="muted">→ 注文 ${orderSpan(x.O2, x.f)}</span></div>`).join("")}
+    pick = `<b>${md(T)} 約定に変える</b>${e.rows.map(x => `<div class="small">${esc(x.f.name)} ${fmtMan(x.amt)}万 <span class="muted">→ 注文 ${spanH(x.O2, x.f)}</span></div>`).join("")}
       ${diffY.length ? `<div class="small" style="color:var(--warn)">⚠ ${diffY.map(x => `${esc(x.f.name)}は${x.year}年`).join("、")}のNISA枠に変わります。</div>` : ""}
       ${e.rest.length ? `<div class="small" style="color:var(--warn)">⚠ この日には、もともとの注文（${e.rest.map(x => `${md(x.o)} ${esc(x.f.name)} ${fmtMan(x.amt)}万`).join("、")}）もあります。「注文した」を押すと、これも一緒に注文済みになります。</div>` : ""}
       <div class="row" style="margin-top:10px">${e.now ? `<button class="primary" data-act="earlyGo" data-v="1">この日に変えて、注文した</button>${e.anyDone ? "" : `<button data-act="earlyGo">日付だけ変える</button>`}`
@@ -1632,7 +1987,7 @@ function renderEarly(msg){
   }
   $("#sheet").innerHTML = `<div class="sheetbox" role="dialog" aria-modal="true" aria-label="約定日を変えて注文">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">約定日を変えて注文</h2><button class="mini" data-act="sheetClose">閉じる</button></div>
-    <div class="small" style="margin:4px 0 10px"><b>今の予定：${orderSpan(O)} に注文</b><br>${its.map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(O, x.f)}（${x.can ? md(ds(x.trade))+"約定" : "注文できない日"}）`).join("、")}</div>
+    <div class="small" style="margin:4px 0 10px"><b>今の予定：${spanH(O)} に注文</b><br>${its.map(x => `${esc(x.f.name)} ${fmtMan(x.amt)}万${accNote(O, x.f)}（${x.can ? md(ds(x.trade))+"約定" : "注文できない日"}）`).join("、")}</div>
     <div class="row" style="justify-content:space-between"><button class="mini" data-act="earlyYm" data-v="-1" ${ym<=ymOf(today())?"disabled":""}>◀</button><b>${y}年${m}月（約定日）</b><button class="mini" data-act="earlyYm" data-v="1">▶</button></div>
     <div class="ecal">${cells}</div>
     ${pick}<div class="small down" role="alert" style="margin-top:8px">${msg||""}</div></div>`;
@@ -1688,10 +2043,27 @@ function earlyUndo(){
   lastEarly = null; selT = null; selDay = l.O; planYm = l.O.slice(0,7);
 }
 
+// 金額を打った直後にボタンを押すと、入力の確定で画面が描き直され、押したボタンが消えて1回目が効かない。描き直した後の同じボタンを押し直す
+let pressed = null;
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest("button[data-act]"), a = document.activeElement;
+  pressed = b && a && a!==b && a.matches("input,textarea") ? { b, act:b.dataset.act, v:b.dataset.v, id:b.dataset.id, x:e.clientX, y:e.clientY } : null;
+}, true);
+document.addEventListener("pointercancel", () => { pressed = null; }, true);
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("button[data-act]")) pressed = null; }, true);
+document.addEventListener("pointerup", e => {
+  const p = pressed; if (!p || Math.hypot(e.clientX-p.x, e.clientY-p.y) > 12) return;
+  [40, 400].forEach(ms => setTimeout(() => {
+    if (pressed!==p || p.b.isConnected) return; pressed = null;   // ふつうに押せたときは何もしない
+    const n = [...document.querySelectorAll(`button[data-act="${p.act}"]`)].filter(q => q.dataset.v===p.v && q.dataset.id===p.id && !q.closest(".ghostm")), at = document.elementFromPoint(p.x, p.y), hit = at && at.closest("button[data-act]");
+    const go = n.includes(hit) ? hit : n.length===1 ? n[0] : null; if (go && !go.disabled) go.click();
+  }, ms));
+}, true);
+
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.tagName==="INPUT" || b.tagName==="SELECT") return;
   if (b.closest("summary")) e.preventDefault();
-  const a = b.dataset.act, v = b.dataset.v;
+  const a = b.dataset.act, v = b.dataset.v; if (a!=="fitGo") fitMsg = null;
   const amtIn = () => num(($("#fAmt")||{}).value), dateIn = () => ($("#fDate")||{}).value || ds(today());
   switch(a){
     case "fmove": {
@@ -1709,7 +2081,8 @@ document.addEventListener("click", e => {
     case "plus": {
       const inp = b.parentNode.querySelector("input"); if (!inp || inp.disabled) return;
       const step = b.dataset.step ? num(b.dataset.step) : 10000;
-      inp.value = inp.classList.contains("yen") ? (num(inp.value) + step).toLocaleString("ja-JP") : String(Math.round((num(inp.value) + step)*10)/10);
+      if (step < 0 && num(inp.value) + step <= 0 && inp.classList.contains("yen")) inp.value = "";   // 引きすぎたら0
+      else inp.value = inp.classList.contains("yen") ? (num(inp.value) + step).toLocaleString("ja-JP") : String(Math.round((num(inp.value) + step)*10)/10);
       if (sheet && sheet.mode==="check") checkBank();
       if (inp.dataset.act) inp.dispatchEvent(new Event("change", { bubbles:true }));
       return;
@@ -1728,19 +2101,26 @@ document.addEventListener("click", e => {
     case "wday": { const d = +v; S.tradeDays = S.tradeDays.includes(d) ? S.tradeDays.filter(x => x!==d) : S.tradeDays.concat(d).sort(); break; }
     case "planMove": selT = null; planYm = nextYm(planYm, +v); break;
     case "selDay": selDay = v; break;
-    case "selTrade": {   // 約定日を押したら、マスの中で入力。下にその約定日の分を出す
-      selDay = orderForTrade(v); selT = v;
-      if (calEdit===v) return;
-      calEdit = tradeAmt(v).done ? null : v; focusCin = true;
-      break;
-    }
+    case "pfText": sheet = { k:"pftext", po:false }; renderPfText(); return;
+    case "pfCopy": { const ta = $("#pfTa"), ok = () => { b.textContent = "✓ コピーしました"; }, fb = () => { ta.focus(); ta.select(); try { document.execCommand("copy"); ok(); } catch(_) {} };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, fb); else fb(); return; }
+    case "projBy": pjS().by = v==="fund" ? "fund" : "group"; break;
+    case "calView": calView = v==="o" ? "o" : "t"; localStorage.setItem("shisan-calview", calView); break;
+    case "selOrd": selDay = v; selT = null; calEdit = null; sheet = { k:"day" }; break;   // 注文日を押したら、その日の注文らん
+    case "selTrade": selDay = orderForTrade(v); selT = v; calEdit = null; sheet = { k:"day" }; break;   // 約定日を押したら、注文日と金額の欄をポップアップで出す
+    case "fitOpen": openFit(v, b.dataset.ym); return;
+    case "fitGo": fitApply(); break;
+    case "sheetBack": sheet = sheet.back; if (!sheet) { closeSheet(); return; } if (sheet.k==="hist") planYm = sheet.ym; $("#sheet").innerHTML = ""; if (sheet.k==="day" || sheet.k==="hist") break; renderSheet(); return;
+    case "histYm": sheet.ym = nextYm(sheet.ym, +v); renderSheet(); return;
+    case "histDay": { const back = sheet; planYm = v.slice(0,7); selDay = orderForTrade(v); selT = v; calEdit = null; $("#sheet").innerHTML = ""; sheet = { k:"day", back }; break; }
+    case "ordHist": sheet = { k:"hist", id:v, ym:planYm }; renderSheet(); return;
     case "early": openEarly(v); return;
     case "earlyPick": sheet.T = v; renderSheet(); return;
     case "earlyYm": sheet.ym = nextYm(sheet.ym, +v); renderSheet(); return;
     case "earlyGo": earlyGo(v==="1"); return;
     case "earlyUndo": earlyUndo(); break;
-    case "goday": if (sheet) closeSheet(); S.tab = "plan"; planYm = v.slice(0,7); selDay = v; selT = null; break;
-    case "tStep": { const tr = tradeDatesOf(planYm), cur = selT; let k = tr.findIndex(t => +v>0 ? t > cur : false); if (+v<0) { const prev = tr.filter(t => t < cur); k = prev.length ? tr.indexOf(prev[prev.length-1]) : -1; } if (tr[k]) { selT = tr[k]; selDay = orderForTrade(selT); calEdit = null; } break; }
+    case "goday": { const back = sheet && ["hist","buy"].includes(sheet.k) ? sheet : null; $("#sheet").innerHTML = ""; S.tab = "plan"; planYm = v.slice(0,7); selDay = v; selT = null; calEdit = null; sheet = { k:"day", back }; break; }
+    case "tStep": { const [y,m] = planYm.split("-").map(Number), tr = Array.from({ length:new Date(y, m, 0).getDate() }, (_,i) => new Date(y, m-1, i+1)).filter(d => isJpBiz(d) && !deadDay(d)).map(ds), cur = selT; let k = tr.findIndex(t => +v>0 ? t > cur : false); if (+v<0) { const prev = tr.filter(t => t < cur); k = prev.length ? tr.indexOf(prev[prev.length-1]) : -1; } if (tr[k]) { selT = tr[k]; selDay = orderForTrade(selT); calEdit = null; } break; }
     case "moveT": moveTradeFunds(v, ($("#moveToT")||{}).value); break;
     case "selStep": { const tr = orderDatesOf(planYm), k = tr.indexOf(selDay) + (+v); if (tr[k]) selDay = tr[k]; break; }
     case "planRule": {
@@ -1768,7 +2148,7 @@ document.addEventListener("click", e => {
       if (orderOpenAt(v) > new Date()) { alert(`この注文は、${openLabel(orderOpenAt(v))}。`); return; }
       lastDoneAt = Date.now(); doneDay(v); lastDone = b.closest(".notice,#sheet") ? v : null; if (sheet) closeSheet(); break;
     case "moveDay": moveDay(v, ($("#moveTo")||{}).value); break;
-    case "undoTsumi": if (confirm("この月の積立の反映を取り消しますか？（買付余力・元本・口数を元に戻します）")) undoTsumi(v); break;
+    case "undoTsumi": if (confirm(b.dataset.done ? "この月の積立の反映を取り消しますか？（買付余力・元本・口数を元に戻します）" : "この月の積立を取り消しますか？（注文日になっても自動で反映しません）")) undoTsumi(v); break;
     case "redoTsumi": delete S.tsumi.done[v]; break;
     case "addTsumi": { const f = S.funds.find(x => x.kind==="fund"); const od = (it => tsumiDate(it, ymOf(today())))({ fundId:f.id });
       S.tsumi.items.push({ id:uid(), fundId:f.id, amt:0, pay:"sec", since: od && od <= today() ? nextYm(ymOf(today())) : ymOf(today()) }); break; }
@@ -1777,6 +2157,7 @@ document.addEventListener("click", e => {
     case "sheet": openSheet(v, b.dataset.m); return;
     case "sheetMode": { const was = sheet.mode, keep = ($("#shAmt")||{}).value || ""; openSheet(sheet.k, v); $("#shAmt").value = v==="check" || was==="check" ? "" : keep; return; }
     case "sheetClose": closeSheet(); return;
+    case "fgainSign": { const i = b.parentNode.querySelector("input"), t = String(i.value).trim().replace(/^[+＋]/,""); i.value = /^[−－ー▲△-]/.test(t) ? t.replace(/^[−－ー▲△-]/,"") : "-" + (t || ""); if (/\d/.test(i.value)) i.dispatchEvent(new Event("change", { bubbles:true })); else i.focus(); return; }
     case "toHist": { closeSheet(); histOpen = true; S.tab = "home"; render();   // 履歴を全部ひらいて、そこまで動かす
       const c = $("#histTop").closest(".card");
       c.scrollIntoView({ block:"start" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); return; }
@@ -1836,7 +2217,7 @@ document.addEventListener("input", e => {
   try{ el.setSelectionRange(p, p); }catch(err){}
 });
 document.addEventListener("change", e => {
-  const el = e.target, a = el.dataset.act; if (!a) return;
+  const el = e.target, a = el.dataset.act; if (!a) return; fitMsg = null;
   const v = el.value;
   switch(a){
     case "cval": {
@@ -1860,20 +2241,7 @@ document.addEventListener("change", e => {
       const x = el.classList.contains("yen") ? num(v)/10000 : num(v);   // 円の欄は万に直して持つ
       if (x) pl.days[T][el.dataset.f] = x; else delete pl.days[T][el.dataset.f]; break; }
     case "dpts": { const pl = planOf(el.dataset.t.slice(0,7)); pl.points = pl.points || {}; pl.points[el.dataset.t] = num(v); break; }
-    case "planAmt": {   // 合計は変えない。増減した分は、ほかのいちばん多い銘柄で調整する
-      const fs = planFunds(), am = amtsOf(planYm), fl = floorsOf(planYm), id = el.dataset.f, sum = l => r1(l.reduce((a,b)=>a+b,0)), ot = fs.filter(f => f.id!==id);
-      const cur = fitFloor(am, fl, fs), total = sum(fs.map(f => cur[f.id])); let x = Math.max(fl[id]||0, r1(manVal(v)));
-      if (!ot.length) { setAmts({ [id]:x }); break; }
-      x = Math.min(x, r1(total - sum(ot.map(f => fl[f.id]||0))));
-      const adj = from => {   // ほかの銘柄で合計を合わせる。引くのは、注文済みより多い分から
-        const o = { [id]:x }; ot.forEach(f => o[f.id] = Math.max(0, num(from[f.id])));
-        let d = r1(total - sum(Object.values(o)));
-        if (d > 0) { const t = ot.reduce((p,q) => cur[q.id] > cur[p.id] ? q : p).id; o[t] = r1(o[t] + d); }
-        while (d < -0.001) { const sl = f => r1(o[f.id] - (fl[f.id]||0)), t = ot.reduce((p,q) => sl(q) > sl(p) ? q : p), y = Math.min(-d, sl(t)); if (!(y > 0)) break; o[t.id] = r1(o[t.id] - y); d = r1(d + y); }
-        return o; };
-      let o = adj(am); const ck = fitFloor(o, fl, fs);
-      if (Math.abs(ck[id]-x) > 0.001 || Math.abs(sum(fs.map(f => ck[f.id])) - total) > 0.001) o = adj(cur);   // 元の金額のままだと入れた額にならないときは、注文済みを反映した額から計算する
-      setAmts(o); break; }
+    case "planAmt": setAmts(oneAmt(planYm, el.dataset.f, v)); break;
     case "planTotal": {   // 合計を変えたら、今の割合のまま、1回の単位で銘柄に分ける
       const fs = planFunds(), am = amtsOf(planYm), x = r1(Math.max(Object.entries(floorsOf(planYm)).reduce((a,[id,q]) => fs.some(f => f.id===id) ? a+q : a, 0), manVal(v))), W = fs.reduce((a,f) => a+num(am[f.id]), 0), o = {}; if (!fs.length) break;
       const w = fs.map((f,i) => W ? num(am[f.id])/W : i ? 0 : 1), u = unitOf(), ex = w.map(q => x*q/u), n = ex.map(q => Math.floor(q+1e-9)), big = w.indexOf(Math.max(...w));
@@ -1881,7 +2249,18 @@ document.addEventListener("change", e => {
       ex.map((q,i) => [q-n[i], i]).sort((a,b) => b[0]-a[0]).forEach(([q,i]) => { if (left > 0 && w[i]) { n[i]++; left--; } });
       fs.forEach((f,i) => o[f.id] = r1(n[i]*u)); o[fs[big].id] = r1(o[fs[big].id] + x - fs.reduce((a,f) => a+o[f.id], 0));
       setAmts(o); break; }
+    case "fitTake": {   // 減らす銘柄はマイナスで出す。iPhoneの数字キーボードには「−」がないので、「1」と打っても1万減らすと読む
+      const k = el.dataset.f, neg = k!=="total", u = unitOf(), old = sheet.take[k]||0, x = manVal(String(v).replace(/[−－ー]/g,"-")), mx = neg ? sheet.can[k] : Infinity, mn = neg ? 0 : sheet.low;
+      const t = !neg ? r1(x - sheet.base) : x > 0 && Math.abs(x + old - u) < 0.001 && old > 0 ? 0 : Math.abs(x);   // ＋で0を通りこしたら0
+      sheet.take[k] = r1(Math.min(mx, Math.max(mn, t))); const n = sheet.take[k], [m, q] = el.parentNode.querySelectorAll("button");
+      el.value = neg ? (n ? -n : 0) : r1(sheet.base + n); el.style.color = neg && n ? "#c62828" : ""; m.disabled = neg ? n >= mx : n <= mn; q.disabled = neg && !n;
+      $("#fitFoot").innerHTML = fitFoot(); return; }
     case "unit": S.unit = num(v) || 1; break;
+    case "pfPct": if (sheet && sheet.k==="pftext") { sheet.po = el.checked; renderPfText(); } return;
+    case "projYears": pjS().years = num(v) || 20; break;
+    case "projRateSel": if (v!=="") pjS().rates[el.dataset.id] = num(v); else { const i = el.parentNode.querySelector("input"); if (i) { i.focus(); i.select(); } return; } break;
+    case "projRate": { const x = manVal(v); pjS().rates[el.dataset.id] = Math.max(-50, Math.min(100, x)); break; }
+    case "projAdd": { const x = Math.max(0, manVal(v)); pjS().adds[el.dataset.id] = Math.round(x*10000); break; }
     case "cardSet": S.card = { ...(S.card||{}), [el.dataset.k]: Math.min(31, Math.max(1, num(v) || 27)) }; break;
     case "sset": S[el.dataset.k] = num(v); break;
     case "fset": {
@@ -1890,16 +2269,19 @@ document.addEventListener("change", e => {
       else if (k==="inPlan") f[k] = v==="1";
       else f[k] = v.trim();
       if (k==="days" && f.days < 1) f.days = 1;
+      if (k==="units") delete gainIn[f.id];
+      if (["qty","manualNav"].includes(k) && gainIn[f.id]!=null && valueOf(f)) f.cost = Math.round(valueOf(f) - gainIn[f.id]);   // 評価額が変わっても、入れた損益に合わせる
       break;
     }
-    case "fgain": { const f = fundById(el.dataset.id), g = parseFloat(String(v).replace(/[,，円\s]/g,"").replace(/[−－ー]/,"-")); if (!isFinite(g)) return;
-      if (!valueOf(f)) { alert("先に評価額（または口数・数量）を入れてください。"); return; }
+    case "fcost": { const f = fundById(el.dataset.id); f.cost = Math.max(0, num(v)); delete gainIn[f.id]; break; }   // 手で直した元本は、あとで評価額を変えてもそのまま
+    case "fgain": { const f = fundById(el.dataset.id), g = parseFloat(String(v).replace(/[,，円\s+＋]/g,"").replace(/^[−－ー▲△-]/,"-")); if (!isFinite(g)) return;
+      gainIn[f.id] = g; if (!valueOf(f)) return;   // 評価額がまだなら、入れたときに計算する
       f.cost = Math.round(valueOf(f) - g); break; }
     case "fprice": { const f = fundById(el.dataset.id), pr = num(v); if (!pr) return;
       if (f.kind==="btc") { if (!f.qty) { alert("先に数量を入れてください。"); return; } f.cost = Math.round(f.qty * pr); }
       else { if (!f.units) { alert("先に口数（または評価額）を入れてください。"); return; } f.cost = Math.round(f.units * pr / 10000); }
       break; }
-    case "fval": { const f = fundById(el.dataset.id), nav = navOf(f); if (!nav){ alert("基準価額がないので、口数を計算できません。基準価額を手で入れてください。"); return; } f.units = num(v)/nav*10000; break; }
+    case "fval": { const f = fundById(el.dataset.id), nav = navOf(f); if (!nav){ alert("基準価額がないので、口数を計算できません。基準価額を手で入れてください。"); return; } f.units = num(v)/nav*10000; if (gainIn[f.id]!=null) f.cost = Math.round(valueOf(f) - gainIn[f.id]); break; }
     case "tsset": { const it = S.tsumi.items.find(x => x.id===el.dataset.id); it[el.dataset.k] = el.dataset.k==="amt" ? num(v) : v; break; }
     case "tsday": S.tsumi.day = Math.min(28, Math.max(1, num(v)||7)); break;
     case "recset": { const r = S.recurring.find(x => x.id===el.dataset.id); r[el.dataset.k] = el.dataset.k==="name" ? v.trim() : num(v); break; }
