@@ -9,5 +9,6 @@
   {"name": "ゴールド", "official": "SBI・iシェアーズ・ゴールドファンド（為替ヘッジなし）", "isin": "JP90C000PLM4", "code": "8931A236"},
   {"name": "オルカン", "official": "eMAXIS Slim 全世界株式（オール・カントリー）", "isin": "JP90C000H1T1", "code": "0331418A"},
   {"name": "S&P500", "official": "eMAXIS Slim 米国株式（S&P500）", "isin": "JP90C000GKC6", "code": "03311187"},
-  {"name": "NASDAQ", "official": "SBI NASDAQ100インデックス・ファンド", "isin": "JP90C000SWF9", "code": "89311265"}
+  {"name": "NASDAQ", "official": "SBI NASDAQ100インデックス・ファンド", "isin": "JP90C000SWF9", "code": "89311265"},
+  {"name": "NASDAQ（ニッセイ）", "official": "＜購入・換金手数料なし＞ニッセイNASDAQ100インデックスファンド", "isin": "JP90C000PDY6", "code": "29313233"}
 ]
